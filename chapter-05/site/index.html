@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Investible Assets Companion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a private-bank "vault" hero with a live guilloché engraving, then a sticky ledger-tab nav that switches between study rooms. */
+:root{
+  --paper:#F2F5F3; --card:#FFFFFF; --ink:#10231C; --muted:#56685F; --line:#D2DCD6; --soft:#E6EEEA;
+  --vault:#0E3A2D; --vault-2:#0A2C22; --on-vault:#EEF4F0; --on-vault-muted:#A9C2B6;
+  --brass:#A9741F; --brass-ink:#7A520F; --brass-soft:#F3E7CF;
+  --ok:#2C7A4B; --ok-soft:#DDF0E3; --warn:#A8690F; --warn-soft:#F8EBCF; --bad:#B23A3A; --bad-soft:#F7DEDC; --info:#2D5F86; --info-soft:#DDE9F3;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0B1411; --card:#111D19; --ink:#E4EDE8; --muted:#93A69D; --line:#22352D; --soft:#16251F;
+  --vault:#0B3226; --vault-2:#07241B; --on-vault:#EEF4F0; --on-vault-muted:#A0BBAE;
+  --brass:#D9A84E; --brass-ink:#E8C27A; --brass-soft:#2E2512;
+  --ok:#5BBF83; --ok-soft:#14301F; --warn:#E0A64A; --warn-soft:#33270F; --bad:#EE7B73; --bad-soft:#3A1816; --info:#7DB2DC; --info-soft:#132838;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B1411; --card:#111D19; --ink:#E4EDE8; --muted:#93A69D; --line:#22352D; --soft:#16251F;
+  --vault:#0B3226; --vault-2:#07241B; --on-vault:#EEF4F0; --on-vault-muted:#A0BBAE;
+  --brass:#D9A84E; --brass-ink:#E8C27A; --brass-soft:#2E2512;
+  --ok:#5BBF83; --ok-soft:#14301F; --warn:#E0A64A; --warn-soft:#33270F; --bad:#EE7B73; --bad-soft:#3A1816; --info:#7DB2DC; --info-soft:#132838;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--vault-2)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:4px}
+a{color:var(--brass-ink)}
+
+/* HERO */
+.hero{background:radial-gradient(120% 140% at 85% 10%,var(--vault) 0%,var(--vault-2) 70%);color:var(--on-vault);position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero .wrap{position:relative;padding-block:44px 34px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.hero .eyebrow{color:#E2B762}
+.book{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5.2vw,58px);letter-spacing:-.02em;line-height:1.02;margin-top:10px}
+.book span{display:block;color:#E2B762;font-weight:500}
+.chap{display:flex;gap:14px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.chap .n{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;color:var(--vault-2);background:#E2B762;width:64px;height:64px;display:grid;place-items:center;border-radius:50%}
+.chap h2{font-size:22px;font-weight:700}
+.chap p{color:var(--on-vault-muted);font-size:14px}
+.hero-card{background:rgba(5,25,18,.55);border:1px solid rgba(226,183,98,.35);border-radius:14px;padding:18px;backdrop-filter:blur(6px)}
+.hero-card .row{display:flex;align-items:center;gap:16px}
+.ring{width:84px;height:84px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:rgba(255,255,255,.12)}
+.ring .fg{stroke:#E2B762;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring text{fill:var(--on-vault);font-family:var(--f-mono);font-size:18px}
+.hero-card small{color:var(--on-vault-muted);display:block}
+.hero-card .k{font-family:var(--f-display);font-size:18px;font-weight:700}
+.ai-pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--on-vault)}
+.dot{width:8px;height:8px;border-radius:50%;background:#E2B762}
+.dot.on{background:#6FD39A;box-shadow:0 0 0 4px rgba(111,211,154,.2)}
+.dot.off{background:#C9A4A0}
+.targets{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.targets span{font-size:12.5px;border:1px solid rgba(226,183,98,.4);color:var(--on-vault);padding:4px 10px;border-radius:99px}
+
+/* NAV */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--vault-2);border-bottom:1px solid rgba(226,183,98,.25)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:0}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--on-vault-muted);font-size:14px;font-weight:500;padding:13px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--on-vault)}
+.nav a[aria-current="page"]{color:#fff;border-bottom-color:#E2B762}
+.nav a .t{font-family:var(--f-mono);font-size:11px;color:#E2B762;margin-right:6px}
+
+main .wrap{padding-block:34px 70px}
+.view{display:grid;gap:26px}
+.vhead{display:grid;gap:8px;max-width:760px}
+.vhead h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.015em}
+.vhead p{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--brass)}
+.btn.primary{background:var(--vault);color:var(--on-vault);border-color:var(--vault)}
+.btn.primary:hover{background:var(--vault-2)}
+.btn.brass{background:var(--brass);color:#fff;border-color:var(--brass)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--brass);color:var(--brass-ink)}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:5px;background:var(--soft);color:var(--muted)}
+
+/* OVERVIEW */
+.dims{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.dim{padding:22px 20px;border-right:1px solid var(--line);display:grid;gap:10px;align-content:start;text-decoration:none;color:inherit;position:relative}
+.dim:last-child{border-right:0}
+.dim:hover{background:var(--soft)}
+.dim .step{font-family:var(--f-mono);font-size:12px;color:var(--brass-ink)}
+.dim h3{font-size:20px}
+.dim ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.dim .bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden}
+.dim .bar i{display:block;height:100%;background:var(--brass);width:0;transition:width .5s}
+.flow-arrow{position:absolute;right:-11px;top:26px;width:20px;height:20px;background:var(--card);border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--brass-ink);z-index:1}
+.kyc-vs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.kyc-vs div{padding:18px}
+.kyc-vs div:first-child{background:var(--soft)}
+.kyc-vs div:last-child{background:var(--brass-soft)}
+.kyc-vs h4{font-size:16px;margin-bottom:6px}
+.quote{font-family:var(--f-display);font-size:clamp(20px,2.4vw,26px);font-weight:500;line-height:1.3;border-left:4px solid var(--brass);padding-left:18px}
+.quote small{display:block;font-family:var(--f-body);font-size:13px;color:var(--muted);margin-top:8px}
+
+/* LEARN */
+.learn{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);display:grid;gap:2px;font-size:13.5px;max-height:calc(100vh - 90px);overflow:auto}
+.toc a{text-decoration:none;color:var(--muted);padding:5px 10px;border-radius:6px;display:flex;gap:8px;align-items:baseline}
+.toc a:hover{background:var(--soft);color:var(--ink)}
+.toc a.d{color:var(--ink);font-weight:600;margin-top:8px}
+.toc a .ck{margin-left:auto;color:var(--ok);font-size:12px}
+.toc a .mono{font-size:11.5px;color:var(--brass-ink)}
+.sec{scroll-margin-top:80px;display:grid;gap:12px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.sec + .sec{padding-top:26px}
+.sec .h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sec .h .mono{color:var(--brass-ink);font-size:13px}
+.sec h3{font-size:23px}
+.sec.dimhead h3{font-size:30px;font-weight:800}
+.prose{display:grid;gap:10px;max-width:72ch}
+.prose ul,.prose ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.formula{font-family:var(--f-mono);background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;display:inline-block;font-size:14px}
+.callout{background:var(--brass-soft);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.illus{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card);display:grid;gap:6px;font-size:14.5px}
+.illus b.t{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass-ink)}
+.sec-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.done-btn[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:0}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+
+/* REPORT CARD */
+.rc{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.form{display:grid;gap:12px}
+.field{display:grid;gap:4px}
+.field label{font-size:13px;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:8px 10px;font-family:var(--f-mono);font-size:14px;width:100%}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 20px;background:var(--soft);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sheet-head h3{font-size:20px}
+.gpa{display:flex;gap:6px}
+.gpa span{font-family:var(--f-mono);font-size:12px;padding:3px 8px;border-radius:5px}
+.subj{display:grid;grid-template-columns:minmax(0,1.3fr) 120px minmax(0,1fr) 120px;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center}
+.subj:last-child{border-bottom:0}
+.subj h4{font-size:16px}
+.subj .what{font-size:12.5px;color:var(--muted)}
+.subj .val{font-family:var(--f-mono);font-size:20px;font-weight:500}
+.subj .rng{font-size:12.5px;color:var(--muted)}
+.gauge{height:6px;border-radius:6px;background:var(--soft);position:relative;margin-top:6px;overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.grade{justify-self:start;font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.04em;padding:4px 10px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.g-ok{background:var(--ok-soft);color:var(--ok)}.g-warn{background:var(--warn-soft);color:var(--warn)}.g-bad{background:var(--bad-soft);color:var(--bad)}.g-info{background:var(--info-soft);color:var(--info)}
+.fill-ok{background:var(--ok)}.fill-warn{background:var(--warn)}.fill-bad{background:var(--bad)}
+.plan{display:grid;gap:10px;padding:18px 20px;border-top:1px solid var(--line)}
+.plan ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.surplus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:10px;padding:12px 14px}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat b{font-family:var(--f-mono);font-size:20px;font-weight:500}
+
+/* RECKONER */
+.heat{border-collapse:separate;border-spacing:2px;font-family:var(--f-mono);font-size:12.5px;width:auto}
+.heat th,.heat td{border:0;padding:6px 7px;text-align:center;border-radius:4px}
+.heat th{background:transparent;color:var(--muted);font-weight:500}
+.heat td{cursor:pointer;color:var(--ink)}
+.heat td.sel{outline:2px solid var(--ink);outline-offset:-1px;font-weight:700}
+.heat td.hl{box-shadow:inset 0 0 0 1px var(--brass)}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+
+/* MATRICES */
+.om{border-collapse:separate;border-spacing:3px;width:auto}
+.om th,.om td{border:0;border-radius:6px;text-align:center;padding:0}
+.om th{background:transparent;font-size:12.5px;color:var(--muted);padding:6px}
+.om td button{width:74px;height:58px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-family:var(--f-display);font-size:18px;font-weight:700;position:relative}
+.om td button sub{font-family:var(--f-mono);font-size:11px;font-weight:400;color:var(--muted)}
+.om td button:hover,.om td button.sel{border-color:var(--brass);background:var(--brass-soft)}
+.om td button.diag{background:var(--soft)}
+.tpm{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr));gap:6px}
+.tpm .hd{font-size:12.5px;color:var(--muted);display:grid;place-items:center;text-align:center}
+.tpm button{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 8px;cursor:pointer;display:grid;gap:2px;text-align:center}
+.tpm button b{font-family:var(--f-display);font-size:18px}
+.tpm button small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.tpm button.sel{border-color:var(--brass);background:var(--brass-soft)}
+.goal-list{display:grid;gap:8px}
+.goal{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px}
+.goal .o{font-family:var(--f-mono);font-size:12px;color:var(--brass-ink)}
+
+/* RISK */
+.risk-band{display:grid;grid-template-columns:24fr 24fr 24fr 48fr;border-radius:8px;overflow:hidden;font-size:12.5px;text-align:center}
+.risk-band div{padding:10px 4px;color:#fff}
+.slider{width:100%;accent-color:var(--brass)}
+
+/* PRACTICE */
+.mcq{display:grid;gap:10px}
+.mcq .q{font-weight:600}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:14.5px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--brass)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.expl{font-size:14px;color:var(--muted);border-left:3px solid var(--brass);padding-left:12px}
+.score-strip{display:flex;gap:4px;flex-wrap:wrap}
+.score-strip i{width:22px;height:8px;border-radius:3px;background:var(--soft)}
+.score-strip i.r{background:var(--ok)}.score-strip i.w{background:var(--bad)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:10px;resize:vertical}
+
+/* TUTOR */
+.tutor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(72vh,720px);min-height:460px}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chat-head b{font-family:var(--f-display);font-size:17px}
+.log{overflow-y:auto;padding:16px;display:grid;gap:14px;align-content:start}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:14.8px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.msg.me{justify-self:end;background:var(--vault);color:var(--on-vault);border-bottom-right-radius:3px}
+.msg.ai{justify-self:start;background:var(--soft);border-bottom-left-radius:3px}
+.msg.sys{justify-self:stretch;max-width:none;background:var(--brass-soft);font-size:14px}
+.msg ul,.msg ol{margin:0;padding-left:20px}
+.msg code{font-family:var(--f-mono);font-size:13px;background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px}
+.msg .src{font-size:12px;color:var(--muted)}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.composer textarea{min-height:44px;height:44px;flex:1}
+.side{display:grid;gap:14px}
+.side h4{font-size:15px;margin-bottom:8px}
+.mode{display:grid;gap:6px}
+.mode label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.thinking{display:inline-flex;gap:4px}
+.thinking i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.25}50%{opacity:1}}
+.foot{border-top:1px solid var(--line);padding-block:22px;color:var(--muted);font-size:13px}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:14px;z-index:20}
+
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr}
+  .dims{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dim:nth-child(2){border-right:0}.dim:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .flow-arrow{display:none}
+  .learn,.rc,.rk,.tutor{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .dims,.grid2,.grid3,.grid4,.kyc-vs,.surplus{grid-template-columns:1fr}
+  .dim{border-right:0;border-bottom:1px solid var(--line)}
+  .subj{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+  .subj .rngcol{grid-column:1/-1}
+  .toc{grid-template-columns:1fr}
+  .om td button{width:52px;height:46px;font-size:15px}
+  .tpm{grid-template-columns:64px repeat(3,minmax(0,1fr))}
+  .msg{max-width:96%}
+}
+</style>
+<style>
+/* Chapter 5 additions: asset map, deposit lab, bond lab, alternatives lab */
+.view > *,.grid2 > *{min-width:0}
+.grade.wrap{white-space:normal}
+.amap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.chart svg{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.chart text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.chart .pt{cursor:pointer}
+.chart .pt circle{stroke:var(--card);stroke-width:2}
+.chart .pt text{font-family:var(--f-body);font-size:10.5px;fill:var(--ink);pointer-events:none}
+.chart .pt.sel circle{stroke:var(--ink);stroke-width:2.5}
+.chart .pt.dim{opacity:.22}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.prof{display:grid;gap:10px}
+.prof dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.prof dt{color:var(--muted)}
+.prof dd{margin:0;font-weight:500}
+.lev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--paper)}
+.seg button{flex:1 1 auto;border:0;background:transparent;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--vault);color:var(--on-vault)}
+.fitlist{display:grid;gap:6px}
+.fit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:var(--soft);font-size:14px}
+.fit small{display:block;color:var(--muted);font-size:12.5px}
+.sortable th{cursor:pointer;user-select:none;white-space:nowrap}
+.sortable th:hover{color:var(--brass-ink)}
+.sortable tr.hl td{background:var(--brass-soft)}
+.lvl{display:inline-block;font-family:var(--f-mono);font-size:11.5px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.dl{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs .stat b{font-size:22px}
+.vs .stat.win{outline:2px solid var(--ok);outline-offset:-2px}
+.growth svg{width:100%;height:auto}
+.growth text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.po-filter{display:flex;gap:6px;flex-wrap:wrap}
+.po-filter button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.po-filter button[aria-pressed="true"]{background:var(--vault);color:var(--on-vault);border-color:var(--vault)}
+tr[hidden]{display:none!important}
+.risks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.risk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.risk .mono{font-size:11px;color:var(--brass-ink)}
+.risk b{font-family:var(--f-display);font-size:15px}
+.risk p{font-size:13px;color:var(--muted)}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.range{display:grid;gap:4px}
+.range label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.range label b{font-family:var(--f-mono);color:var(--ink);font-weight:500}
+.classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cls{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:6px;align-content:start}
+.cls h4{font-size:15px}
+.cls .mono{font-size:11px;color:var(--brass-ink)}
+.cls ul{margin:0;padding-left:16px;font-size:13px;display:grid;gap:3px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.step{background:var(--card);padding:12px;border-right:1px solid var(--line);display:grid;gap:4px;align-content:start;cursor:pointer;text-align:left;border-top:0;border-bottom:0;border-left:0}
+.step:last-child{border-right:0}
+.step .mono{font-size:11px;color:var(--brass-ink)}
+.step b{font-family:var(--f-display);font-size:14px}
+.step.on{background:var(--brass-soft)}
+.wf{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:110px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:13.5px}
+.tr .bar{height:26px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}
+.tr .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;transition:width .3s}
+.tr .bar s{position:absolute;inset:0 0 0 auto;background:repeating-linear-gradient(45deg,var(--bad-soft) 0 6px,transparent 6px 12px);text-decoration:none}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.flow span{background:var(--soft);border-radius:6px;padding:5px 10px}
+.flow i{color:var(--brass-ink);font-style:normal}
+@media (max-width:980px){.amap,.dl,.bl{grid-template-columns:1fr}.risks{grid-template-columns:repeat(2,minmax(0,1fr))}.classes{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.step:nth-child(3){border-right:0}.step:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media (max-width:640px){.lev,.vs,.risks,.classes{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}.tr{grid-template-columns:80px minmax(0,1fr) 90px}}
+</style>
+
+<header class="hero" id="top">
+  <canvas id="guilloche" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">AI-Enabled Learning Companion</div>
+      <h1 class="book">Wealth Management <span>&amp; Financial Planning Analytics</span></h1>
+      <div class="chap">
+        <div class="n">5</div>
+        <div><h2>Know Your Investible Assets (KYIA)</h2><p>Read the chapter, compare every asset class, run the numbers, test yourself, and talk it through with your AI tutor.</p></div>
+      </div>
+      <div class="targets" aria-label="Chapter targets">
+        <span>The world of financial assets</span><span>Traditional vs contemporary</span><span>Risk &amp; return</span><span>Liquidity &amp; safety</span><span>Alternative investments</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="row">
+        <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="Chapter progress">
+          <circle class="bg" cx="42" cy="42" r="36"></circle>
+          <circle class="fg" id="ringFg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 42 42)"></circle>
+          <text id="ringTxt" x="42" y="48" text-anchor="middle">0%</text>
+        </svg>
+        <div>
+          <small>Your chapter progress</small>
+          <div class="k" id="progLabel">Just getting started</div>
+          <small id="progDetail">0 of 0 sections · 0/15 MCQs</small>
+        </div>
+      </div>
+      <div class="ai-pill" id="aiPill"><span class="dot" id="aiDot"></span><span id="aiTxt">Connecting AI tutor…</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Companion sections">
+  <div class="wrap" id="navLinks">
+    <a href="#overview" data-v="overview"><span class="t">00</span>Overview</a>
+    <a href="#learn" data-v="learn"><span class="t">01</span>Read the Chapter</a>
+    <a href="#asset-map" data-v="asset-map"><span class="t">02</span>Asset Map</a>
+    <a href="#deposits" data-v="deposits"><span class="t">03</span>Deposit Lab</a>
+    <a href="#bonds" data-v="bonds"><span class="t">04</span>Bond Lab</a>
+    <a href="#alternatives" data-v="alternatives"><span class="t">05</span>Alternatives Lab</a>
+    <a href="#practice" data-v="practice"><span class="t">06</span>Practice</a>
+    <a href="#tutor" data-v="tutor"><span class="t">AI</span>Ask the Tutor</a>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- OVERVIEW -->
+<section class="view" id="v-overview">
+  <div class="vhead">
+    <div class="eyebrow">Chapter 5 at a glance</div>
+    <h2>Every asset is a trade-off between risk, return and liquidity.</h2>
+    <p>Investment management rests on choosing and administering investible assets. Each one, from a savings account to an angel investment, has its own liquidity profile, tax treatment and risk-return character. A wealth manager in a VUCA world has to know them all, from the traditional menu to the newer contemporary classes.</p>
+  </div>
+  <div class="dims" id="dims"></div>
+  <div class="grid2">
+    <div class="kyc-vs">
+      <div><span class="tag">Traditional</span><h4 style="margin-top:8px">The standard menu</h4><p style="font-size:14px;color:var(--muted)">Equity, fixed income, insurance, post office schemes, bank deposits and real estate. Time-tested and still the backbone of markets and inheritance.</p></div>
+      <div><span class="tag">Contemporary</span><h4 style="margin-top:8px">Specialised dishes</h4><p style="font-size:14px">Mutual funds, derivatives, private credit, REITs &amp; InvITs, PE/VC, tokenisation and collectibles. New avenues, but often more complex, volatile and illiquid.</p></div>
+    </div>
+    <div class="card" style="display:grid;gap:14px;align-content:center">
+      <p class="quote">“No single asset optimises risk, return and liquidity at once.”<small>That is why a well-constructed portfolio blends asset classes instead of relying on any one of them.</small></p>
+    </div>
+  </div>
+  <div class="grid4" id="startCards"></div>
+</section>
+
+<!-- LEARN -->
+<section class="view" id="v-learn" hidden>
+  <div class="vhead">
+    <div class="eyebrow">01 · Read the Chapter</div>
+    <h2>The full chapter, section by section</h2>
+    <p>Mark each section once you understand it. Use <b>Explain</b> to have the tutor walk through it, or <b>Quiz me</b> for a fresh question on that section.</p>
+  </div>
+  <div class="learn">
+    <nav class="toc" id="toc" aria-label="Chapter contents"></nav>
+    <div id="sections"></div>
+  </div>
+</section>
+
+<!-- ASSET MAP -->
+<section class="view" id="v-asset-map" hidden>
+  <div class="vhead">
+    <div class="eyebrow">02 · Asset Map · Table 5.11</div>
+    <h2>Where each asset class sits on risk and liquidity</h2>
+    <p>All 14 asset classes from the chapter's comprehensive table, plotted by risk level and liquidity. Colour shows safety. Select a dot for its full profile, then describe a client's need below to see which assets fit.</p>
+  </div>
+  <div class="amap">
+    <div class="card chart" style="display:grid;gap:10px">
+      <div id="mapsvg"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Safety high</span><span><i style="background:var(--brass)"></i>Moderate</span><span><i style="background:var(--bad)"></i>Low</span><span>Positions use the chapter's ratings; dots in the same cell are spread apart.</span></div>
+    </div>
+    <div class="card prof" id="prof"></div>
+  </div>
+  <div class="card" style="display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="font-size:19px">Match assets to a client's need</h3>
+      <div class="presets" id="m-presets"></div></div>
+    <div class="lev">
+      <div class="field"><label>When is the money needed?</label><div class="seg" id="m-liq"><button data-v="1">Within 6 months</button><button data-v="2">1–5 years</button><button data-v="3">5+ years</button></div></div>
+      <div class="field"><label>Risk the client can bear</label><div class="seg" id="m-risk"><button data-v="1">Low</button><button data-v="2">Moderate</button><button data-v="3">High</button></div></div>
+      <div class="field"><label>Regulation</label><div class="seg" id="m-reg"><button data-v="0">Any</button><button data-v="1">Regulated only</button></div></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div><h4 style="font-size:15px;margin-bottom:8px">Fits</h4><div class="fitlist" id="m-fit"></div></div>
+      <div><h4 style="font-size:15px;margin-bottom:8px">Avoid for this need</h4><div class="fitlist" id="m-avoid"></div></div>
+    </div>
+    <div class="sec-actions"><button class="btn primary sm" id="m-ai">Ask the tutor to build an allocation</button></div>
+  </div>
+  <div class="card" style="display:grid;gap:10px">
+    <h3 style="font-size:18px">Table 5.11 · Comprehensive table with all asset classes</h3>
+    <p style="font-size:13px;color:var(--muted)">Select a column heading to sort.</p>
+    <div class="tbl-wrap"><table class="sortable" id="t511"></table></div>
+  </div>
+</section>
+
+<!-- DEPOSITS -->
+<section class="view" id="v-deposits" hidden>
+  <div class="vhead">
+    <div class="eyebrow">03 · Deposit Lab · §5.1.4–5.1.5</div>
+    <h2>Lump sum or monthly? FD vs RD</h2>
+    <p>Rahul's example from the chapter is loaded: ₹3,60,000 for 2 years, either as an FD at 6.25% compounded quarterly or as an RD of ₹15,000 a month at 6.75%. Change the figures, add the tax slab, and browse the Post Office schemes.</p>
+  </div>
+  <div class="dl">
+    <div class="card form">
+      <h3 style="font-size:18px">Inputs</h3>
+      <div class="field"><label for="dp-amt">Total amount to invest (₹)</label><input id="dp-amt" inputmode="numeric" value="3,60,000"></div>
+      <div class="field-row">
+        <div class="field"><label for="dp-m">Tenure (months)</label><input id="dp-m" inputmode="numeric" value="24"></div>
+        <div class="field"><label for="dp-slab">Income-tax slab</label><select id="dp-slab"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30" selected>30%</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="dp-fr">FD rate (% p.a.)</label><input id="dp-fr" inputmode="decimal" value="6.25"></div>
+        <div class="field"><label for="dp-rr">RD rate (% p.a.)</label><input id="dp-rr" inputmode="decimal" value="6.75"></div>
+      </div>
+      <div class="field"><label for="dp-inf">Inflation assumption (% p.a.)</label><input id="dp-inf" inputmode="decimal" value="5"></div>
+      <div class="sec-actions"><button class="btn sm" id="dp-table">Use Table 5.5 / 5.6 rates</button><label class="ck" style="padding:0"><input type="checkbox" id="dp-sr"> Senior citizen</label></div>
+      <p class="mono" style="font-size:12px;color:var(--muted)">FD: FV = PV × (1 + r/4)<sup>4n</sup> · RD: FV = A × [(1 + r/12)<sup>m</sup> − 1] ÷ (r/12)</p>
+    </div>
+    <div style="display:grid;gap:18px;min-width:0">
+      <div class="vs">
+        <div class="stat" id="dp-fd"><small>Fixed Deposit · maturity</small><b class="num">–</b><small id="dp-fd-i"></small></div>
+        <div class="stat" id="dp-rd"><small>Recurring Deposit · maturity</small><b class="num">–</b><small id="dp-rd-i"></small></div>
+      </div>
+      <div class="card growth"><div id="dp-chart"></div></div>
+      <div class="callout" id="dp-note"></div>
+    </div>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="font-size:18px">Table 5.4 · Post Office schemes (rates 2024–25, Q1)</h3>
+      <div class="po-filter" id="po-filter"><button data-f="all" aria-pressed="true">All</button><button data-f="tax">80C / tax benefit</button><button data-f="income">Regular income</button><button data-f="minor">For a minor</button><button data-f="senior">Seniors</button></div></div>
+    <div class="tbl-wrap"><table id="t54"></table></div>
+    <p style="font-size:12.5px;color:var(--muted)">Rates are reset quarterly by the government. Check current rates before advising.</p>
+  </div>
+</section>
+
+<!-- BONDS -->
+<section class="view" id="v-bonds" hidden>
+  <div class="vhead">
+    <div class="eyebrow">04 · Bond Lab · §5.1.2</div>
+    <h2>How bonds behave when rates move</h2>
+    <p>Bonds are safer than equities but not risk-free. See why prices fall when yields rise, what a call option costs the investor, and what a put option protects.</p>
+  </div>
+  <div class="classes" id="classes"></div>
+  <div class="bl">
+    <div class="card" style="display:grid;gap:12px">
+      <div><div class="eyebrow">Interest rate risk</div><h3 style="font-size:19px;margin-top:4px">Price vs market yield</h3></div>
+      <div class="range"><label for="b-c">Coupon <b id="b-cv"></b></label><input type="range" class="slider" id="b-c" min="0" max="12" step="0.25" value="7"></div>
+      <div class="range"><label for="b-n">Years to maturity <b id="b-nv"></b></label><input type="range" class="slider" id="b-n" min="1" max="30" step="1" value="10"></div>
+      <div class="range"><label for="b-y">Market yield <b id="b-yv"></b></label><input type="range" class="slider" id="b-y" min="1" max="15" step="0.25" value="8"></div>
+      <div class="chart growth" id="b-chart"></div>
+      <div class="vs"><div class="stat"><small>Price per ₹1,000 face</small><b class="num" id="b-p">–</b></div><div class="stat"><small>Annual coupon</small><b class="num" id="b-cp">–</b></div></div>
+      <p id="b-note" style="font-size:14px"></p>
+    </div>
+    <div style="display:grid;gap:18px">
+      <div class="card" style="display:grid;gap:10px">
+        <div><div class="eyebrow">Callable bond · reinvestment risk</div><h3 style="font-size:18px;margin-top:4px">10 years, 6% coupon, call at ₹1,050 after 5 years</h3></div>
+        <div class="range"><label for="cl-r">Rate available when called <b id="cl-rv"></b></label><input type="range" class="slider" id="cl-r" min="2" max="8" step="0.25" value="4"></div>
+        <div class="vs"><div class="stat"><small>If held to year 10</small><b class="num" id="cl-hold">–</b><small>10 coupons + ₹1,000</small></div><div class="stat"><small>If called at year 5</small><b class="num" id="cl-call">–</b><small id="cl-sub"></small></div></div>
+        <p id="cl-note" style="font-size:14px"></p>
+      </div>
+      <div class="card" style="display:grid;gap:10px">
+        <div><div class="eyebrow">Puttable bond · rising-rate protection</div><h3 style="font-size:18px;margin-top:4px">5 years, 4% coupon, put at ₹1,000</h3></div>
+        <div class="range"><label for="pt-y">Market yield after rates rise <b id="pt-yv"></b></label><input type="range" class="slider" id="pt-y" min="4" max="12" step="0.25" value="7"></div>
+        <div class="vs"><div class="stat"><small>Market price without put</small><b class="num" id="pt-mkt">–</b></div><div class="stat"><small>Exit price with put</small><b class="num">₹1,000</b></div></div>
+        <p id="pt-note" style="font-size:14px"></p>
+      </div>
+    </div>
+  </div>
+  <div class="vhead"><h2 style="font-size:24px">Risks in bonds</h2></div>
+  <div class="risks" id="risks"></div>
+</section>
+
+<!-- ALTERNATIVES -->
+<section class="view" id="v-alternatives" hidden>
+  <div class="vhead">
+    <div class="eyebrow">05 · Alternatives Lab · §5.2.3–5.2.8</div>
+    <h2>Inside private credit, securitisation and private markets</h2>
+    <p>Walk through how a loan pool becomes tranched securities, stress-test who absorbs defaults, see what “2 and 20” fees do to returns, and compare the alternative investments from Tables 5.7 and 5.10.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <h3 style="font-size:19px">The securitisation process</h3>
+    <div class="steps" id="steps"></div>
+    <div class="callout" id="step-out"></div>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card" style="display:grid;gap:12px">
+      <div><div class="eyebrow">Tranche waterfall</div><h3 style="font-size:18px;margin-top:4px">Who absorbs the losses?</h3></div>
+      <p style="font-size:14px;color:var(--muted)">A ₹100 crore loan pool is split into Equity (first loss), Mezzanine and Senior tranches. Losses hit the bottom first. Set the tranche sizes and the pool's default loss.</p>
+      <div class="range"><label for="w-l">Pool loss from defaults <b id="w-lv"></b></label><input type="range" class="slider" id="w-l" min="0" max="50" step="1" value="8"></div>
+      <div class="field-row"><div class="field"><label for="w-e">Equity tranche (%)</label><input id="w-e" inputmode="numeric" value="5"></div><div class="field"><label for="w-m">Mezzanine tranche (%)</label><input id="w-m" inputmode="numeric" value="15"></div></div>
+      <div class="wf" id="wf"></div>
+      <p id="w-note" style="font-size:14px"></p>
+    </div>
+    <div class="card" style="display:grid;gap:12px">
+      <div><div class="eyebrow">PE / VC fees · simplified</div><h3 style="font-size:18px;margin-top:4px">What “2 and 20” costs</h3></div>
+      <p style="font-size:14px;color:var(--muted)">2% a year on committed capital plus 20% carried interest on profits, charged only if returns beat the hurdle. Simplified: the whole commitment is invested at the start and exits at the end of the fund's life.</p>
+      <div class="field-row"><div class="field"><label for="f-c">Commitment (₹)</label><input id="f-c" inputmode="numeric" value="1,00,00,000"></div><div class="field"><label for="f-y">Fund life (years)</label><input id="f-y" inputmode="numeric" value="8"></div></div>
+      <div class="field-row"><div class="field"><label for="f-g">Gross return (% p.a.)</label><input id="f-g" inputmode="decimal" value="18"></div><div class="field"><label for="f-h">Hurdle (% p.a.)</label><input id="f-h" inputmode="decimal" value="8"></div></div>
+      <div class="vs"><div class="stat"><small>Investor receives</small><b class="num" id="f-net">–</b><small id="f-nirr"></small></div><div class="stat"><small>Fees paid</small><b class="num" id="f-fee">–</b><small id="f-split"></small></div></div>
+    </div>
+  </div>
+  <div class="card" style="display:grid;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="font-size:18px" id="alt-title">Table 5.7 · Private credit instruments</h3><div class="po-filter" id="alt-tabs"><button data-t="t57" aria-pressed="true">Private credit (5.7)</button><button data-t="t510">Alternatives (5.10)</button><button data-t="t58">REITs &amp; InvITs (5.8–5.9)</button></div></div>
+    <div class="tbl-wrap"><table id="alt-table"></table></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" id="v-practice" hidden>
+  <div class="vhead">
+    <div class="eyebrow">06 · Conceptual Assessment</div>
+    <h2>Test your understanding</h2>
+    <p>The chapter's 15 MCQs with the answer key, AI-generated extras, and its thought-provoking questions. Write an answer and the tutor will give feedback.</p>
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><b id="mcq-score" class="num" style="font-size:22px">0 / 15</b> <span style="color:var(--muted);font-size:14px">correct on first try</span></div>
+    <div class="score-strip" id="strip"></div>
+    <div style="display:flex;gap:8px"><button class="btn sm" id="mcq-new">AI: new question</button><button class="btn sm ghost" id="mcq-reset">Reset answers</button></div>
+  </div>
+  <div id="ai-quiz"></div>
+  <div class="grid2" id="mcqs"></div>
+  <div class="vhead" style="margin-top:10px"><h2 style="font-size:26px">Thought-provoking questions</h2><p>Reason with the three levers: risk, return and liquidity.</p></div>
+  <div class="grid2" id="tpq"></div>
+</section>
+
+<!-- TUTOR -->
+<section class="view" id="v-tutor" hidden>
+  <div class="vhead">
+    <div class="eyebrow">AI · Chapter-grounded tutor</div>
+    <h2>Ask anything about Chapter 5</h2>
+    <p>The tutor answers from this chapter's content, works calculations step by step, and says when a question goes beyond the chapter. When AI is unavailable, it searches the chapter text instead.</p>
+  </div>
+  <div class="tutor">
+    <div class="chat">
+      <div class="chat-head"><b>KYIA Tutor</b><div style="display:flex;gap:8px"><button class="btn sm ghost" id="stop" hidden>Stop</button><button class="btn sm ghost" id="clear">New chat</button></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="q" placeholder="Ask about an asset class, a bond feature, a scheme, or describe a client's need…" aria-label="Your question"></textarea>
+        <button class="btn primary" type="submit" id="send">Ask</button>
+      </form>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h4>Teaching style</h4>
+        <div class="mode" id="modes">
+          <label><input type="radio" name="mode" value="explain" checked> <span><b>Explain</b><br><small style="color:var(--muted)">Clear answers with worked numbers</small></span></label>
+          <label><input type="radio" name="mode" value="socratic"> <span><b>Socratic</b><br><small style="color:var(--muted)">Guides you with questions</small></span></label>
+          <label><input type="radio" name="mode" value="simple"> <span><b>Beginner</b><br><small style="color:var(--muted)">Plain language, everyday examples</small></span></label>
+          <label><input type="radio" name="mode" value="exam"> <span><b>Exam prep</b><br><small style="color:var(--muted)">Crisp, point-wise answers</small></span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Try asking</h4>
+        <div class="chips" id="suggest"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<footer class="foot"><div class="wrap">
+  <span>Wealth Management &amp; Financial Planning Analytics · Chapter 5 Learning Companion</span>
+  <span>For learning only, not personalised financial advice. Progress is saved in this browser.</span>
+</div></footer>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>isFinite(n)?(n<0?"−":"")+"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN"):"–";
+const parse=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isFinite(n)?n:0};
+const store={get(k,d){try{const v=localStorage.getItem("wm5:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("wm5:"+k,JSON.stringify(v))}catch(e){}}};
+const imp=t=>`<div class="callout"><b>Important point to note:</b> ${t}</div>`;
+const tbl=(head,rows)=>`<div class="tbl-wrap"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join("")}</tr>`).join("")}</table></div>`;
+
+/* ================= CHAPTER CONTENT ================= */
+const DIMS=[
+ {id:"d1",num:"5.1.1–5.1.2",title:"Equity & Fixed Income",items:["Equity, DVRs, primary & secondary markets","Money market instruments","Bonds & debentures, bond risks"]},
+ {id:"d2",num:"5.1.3–5.1.6",title:"Protection, Savings & Property",items:["Insurance","Post Office schemes","Bank deposits · Real estate"]},
+ {id:"d3",num:"5.2.1–5.2.3",title:"Funds, Derivatives & Private Credit",items:["Mutual funds","Forwards, futures, options, swaps","Private credit & securitisation"]},
+ {id:"d4",num:"5.2.4–5.2.8",title:"Private Markets & New Assets",items:["REITs & InvITs","PE & VC","Tokenisation · Collectibles"]}
+];
+const S=[
+{id:"s-intro",dim:null,num:"5.0",title:"Introduction: why know your investible assets",html:`
+<p>Managing wealth is more than keeping money safe; it means planning long-term growth and optimisation to reach financial objectives. Investment management revolves around selecting and administering <b>investible assets</b>, and each type (equities, bonds, real estate and more) has its own <b>liquidity profile, tax consequences and risk-return characteristics</b>.</p>
+<p>Wealth managers must grasp these nuances to build diversified portfolios that fit clients' goals, risk tolerance and time horizons. Beyond portfolio construction they must create long-term value while staying compliant, minimising taxes and navigating a complex environment. What separates great wealth managers is the ability to spot opportunities, reduce risks and adapt.</p>
+<p>There is a paradigm shift from traditional to modern asset classes, and the wealth manager must know all of them in a <b>VUCA</b> world (Volatility, Uncertainty, Complexity, Ambiguity).</p>`},
+{id:"s-d1",dim:"d1",head:true,num:"5.1",title:"Traditional Assets",html:`<p>Stocks, bonds, bank assets, money market and real estate are time-tested, have proven track records, and remain the backbone of financial markets and of passing wealth across generations, even as alternatives and digital assets reshape the industry.</p>`},
+{id:"s-511",dim:"d1",num:"5.1.1",title:"Equity (stocks)",html:`
+<p>Equity is an <b>ownership interest</b> in a company. Shareholders have a <b>residual claim</b> on assets and income, paid only after all debts, liabilities and preferred dividends. It is riskier than any fixed-income instrument, with no guaranteed return, but offers higher potential returns through capital appreciation and dividends. It is a permanent source of funding for the company. <b>Common stock</b> carries voting rights and variable dividends; <b>preferred stock</b> has priority for dividends and in liquidation.</p>
+${tbl(["Characteristic","What it means"],[["Ownership stake","Fractional ownership; shareholders are part-owners, not lenders, and share profits and losses."],["Voting rights","Proportional votes on directors and major resolutions at the AGM."],["Dividend income","Discretionary, not guaranteed; no contractual obligation, unlike bond interest."],["Capital appreciation","Prices move with performance, prospects, industry and sentiment: gains possible, loss of capital too."],["Limited liability","Liability limited to the amount invested."],["High liquidity (listed)","Tradable on exchanges during market hours; liquidity varies and can be judged by impact cost."],["Volatility","Sensitive to results, economy, interest rates, geopolitics and sentiment."],["No maturity","A perpetual instrument with no repayment date."],["Last in line","In liquidation, paid after creditors, bondholders and preference shareholders."],["Easy transferability","Demat shares transfer easily, subject to lock-ins and market conditions."],["Regulatory oversight","SEBI, NSE and BSE rules on disclosure, governance and insider trading."]])}
+<div class="illus"><b class="t">Non-traditional forms of equity</b><p><b>Non-voting shares</b> pay higher dividends to compensate for no voting rights, which suits income-focused investors. <b>Shares with differential voting rights (DVRs)</b> let promoters raise capital without losing control; they are controversial for weakening shareholder democracy. In India DVRs have been allowed since 2000, subject to conditions: a consistent record of distributable profits for the last three years, listing on a recognised exchange, a higher dividend rate, and a <b>sunset clause</b> after which they convert to ordinary shares (one share, one vote).</p><p><b>Example:</b> Tata Motors issued DVRs in 2008 to help fund the JLR acquisition, with one-tenth of the voting rights and a 5% higher dividend. They were cancelled and replaced by ordinary shares through a capital reduction effective 1 September 2024.</p></div>
+<p><b>A. Primary market.</b> Shares are bought in an <b>IPO</b>, when a company goes public. Investors bid within a price band and the cut-off price is discovered from demand (<b>book building</b>); issues can also use the <b>fixed price method</b>. Table 5.1 lists recent mainboard IPOs such as Hexaware Technologies (₹674–708, listed 19 Feb 2025) and Dr. Agarwal's Health Care (₹382–402).</p>
+<div class="illus"><b class="t">Example · LIC IPO, May 2022</b><p>A book-building issue of ₹21,008.48 crore, entirely an offer for sale of 22.14 crore shares. It ran 4–9 May, with a price band of ₹902–949 and a minimum lot of 15 shares (₹14,235). Policyholders got a ₹60 discount and employees ₹45. It was subscribed 2.95× overall (retail 1.99×, QIB 2.83×, NII 2.91×) and listed on 17 May 2022.</p></div>
+<p><b>B. Secondary market.</b> Investors trade already-issued shares among themselves on NSE and BSE. This provides liquidity and price discovery, and the proceeds go to the selling investor, not the company. Table 5.2 compares exchanges: NYSE (~$28.5 tn, Dow Jones), NASDAQ (~$23 tn), Shanghai (~$7.5 tn), Tokyo (~$6.5 tn, Nikkei 225), NSE (~$4.6 tn, ~2,400 securities, NIFTY 50) and BSE (~$4.2 tn, ~5,300 securities, SENSEX).</p>
+<p><b>Getting started:</b> open a <b>demat account</b> (with NSDL or CDSL, a digital vault for shares) and a <b>trading account</b> with a SEBI-registered broker. KYC needs a PAN, Aadhaar and bank details, and verification takes 24–72 hours. Orders can be <b>market</b> (current price), <b>limit</b> (specified price or better) or <b>stop-loss</b> (triggered at a set level). Exchanges match orders by price-time priority.</p>
+<div class="flow"><span>1 Open demat + trading account</span><i>→</i><span>2 Place market/limit order</span><i>→</i><span>3 Matched in the exchange order book</span><i>→</i><span>4 Trade executed, contract note issued</span><i>→</i><span>5 Clearing &amp; T+1 settlement</span><i>→</i><span>6 Shares credited / funds received</span></div>
+<p style="font-size:14px;color:var(--muted)">India follows <b>T+1 settlement</b>, with T+0 available on a few stocks. Banks offer 3-in-1 accounts linking trading, demat and bank.</p>`},
+{id:"s-512a",dim:"d1",num:"5.1.2.1",title:"Fixed income & money market instruments",html:`
+<p>Fixed income securities are debt instruments paying regular interest (<b>coupons</b>) and returning principal at maturity. They are lower-risk than equities and central to income generation and capital preservation.</p>
+${tbl(["Tenure","Period","Instruments"],[["Short-term","≤ 1 year","T-Bills, Commercial Paper, Certificates of Deposit"],["Medium-term","3–5 years","Corporate bonds, sovereign bonds"],["Long-term","> 5 years","Government securities, corporate bonds"]])}
+<ul><li><b>Treasury Bills:</b> issued by the RBI for the government for 91, 182 or 364 days. Zero default risk, deep liquidity. Minimum ₹10,000.</li><li><b>Certificates of Deposit:</b> bank-issued, up to 1 year, higher than savings rates, for institutions and HNIs. Minimum ₹1,00,000.</li><li><b>Commercial Paper:</b> unsecured corporate debt up to 1 year with higher yields than G-Secs and moderate risk. Minimum ₹5,00,000.</li></ul>
+<p><b>Money market traits:</b> short-term (1–364 days), highly liquid, low default risk, low returns (often discount income: T-Bills are issued at a discount and redeemed at par), traded in large volumes mostly by institutions.</p>`},
+{id:"s-512b",dim:"d1",num:"5.1.2.2",title:"Bonds & debentures",html:`
+<p>Bonds and debentures are an <b>acknowledgement of debt</b> issued by companies, financial institutions and governments. They pay a fixed rate (annually, semi-annually, quarterly or monthly) and redeem principal at maturity. The <b>RBI</b> regulates government and state bonds; <b>SEBI</b> regulates corporate bonds. They may be secured or unsecured and trade on exchanges and OTC. They are relatively low-risk, but not risk-free.</p>
+<p><b>A. Security.</b> <i>Secured</i> debentures are backed by specific assets (e.g. Tata Capital ₹2,000 cr secured NCDs, 2023; L&amp;T Finance ₹1,500 cr AAA, 2022). <i>Unsecured</i> ones have no asset claim and rank below secured creditors (e.g. Byju's $1.2 bn unsecured convertible debentures, 2021, which later faced repayment issues).</p>
+<p><b>B. Coupon.</b> A 7% coupon on ₹1,000 face pays ₹70 a year. (i) <i>Plain vanilla / fixed rate</i>: a fixed coupon throughout (Tata Capital NCD 2023, 8.75% for 5 years). (ii) <i>Zero coupon / deep discount</i>: no coupon; issued at a discount and redeemed at par (ICICI Bank ZCB, face ₹1,00,000, issued 2001, redeems 2028). (iii) <i>Floating rate</i>: coupon linked to a benchmark such as MIBOR, SOFR or G-Sec (RBI Floating Rate Bond = NSC rate + 0.35%).</p>
+<p><b>C. Convertibility.</b> (i) <i>Fully convertible</i>: become equity (Reliance Petroleum FCDs converted at ₹60, 2007). (ii) <i>Partially convertible</i>: part converts and the rest is repaid; less risky than equity, riskier than NCDs (Tata Motors PCDs, 50% conversion, 1990s). (iii) <i>Non-convertible (NCDs)</i>: fixed returns with no equity upside, 1–10 years, tradable, taxed at slab; they carry interest-rate and default risk (L&amp;T Finance NCD 2023, 9.25% for 5 years). (iv) <i>Optionally convertible</i>.</p>
+<p><b>D. Redemption.</b> Redeemable after a fixed term (most debentures), or <i>irredeemable/perpetual</i> with coupons indefinitely unless called. Yes Bank AT1 bonds (8.5%, call after 5 years, ₹8,415 cr) were written off in 2020, so investors lost principal and coupons. If an issuer defaults, coupons stop and bondholders become creditors in liquidation.</p>
+<p><b>E. Embedded options.</b> <i>Callable</i>: the issuer may redeem early at a set price, useful for refinancing when rates fall. Investors get a higher coupon but face call and reinvestment risk (PFC 10-year bonds, 2021, callable after 5 years; e.g. ₹1,000 face, 6% coupon, called at ₹1,050). <i>Puttable</i>: the investor may sell back to the issuer at a set price, which protects against rising rates and credit deterioration, at the cost of a lower coupon (e.g. 5-year, 4% coupon, put at ₹1,000; ICICI puttable bonds 2017, exit after 3 years).</p>
+<p><b>Risks in bonds:</b> interest rate, credit (default), inflation, reinvestment, liquidity, call and prepayment risk.</p>
+<p><b>How to buy:</b> G-Secs, T-Bills, SGBs, SDLs and FRSBs directly through an <b>RBI Retail Direct Gilt (RDG)</b> account, and in the secondary market on <b>NDS-OM</b>. Corporate bonds come through public issues or private placements and then trade on the NSE/BSE debt segment using demat and trading accounts, or via SEBI-registered Online Bond Platform Providers (GoldenPi, BondsIndia, Wint Wealth, IndiaBonds). Check rating, coupon, frequency, maturity, YTM and liquidity first.</p>`},
+{id:"s-d2",dim:"d2",head:true,num:"5.1.3",title:"Protection, Savings & Property",html:`<p>Insurance, Post Office schemes, bank deposits and real estate give a portfolio protection, safety, predictable income and tangible value, rather than aggressive growth.</p>`},
+{id:"s-513",dim:"d2",num:"5.1.3",title:"Insurance",html:`
+<p>Insurance is a <b>risk-management tool, not a return-generating investment</b>. It protects against death, accidents, illness and property damage, and wealth managers secure this foundation before allocating to equities, bonds or real estate. It also supports tax benefits, business continuity and emergency liquidity.</p>
+<ul><li><b>Term life:</b> the simplest and cheapest, with a high sum assured, low premium and no maturity payout. A core recommendation.</li><li><b>Endowment &amp; money-back:</b> insurance plus savings with guaranteed but moderate-to-low returns.</li><li><b>ULIPs:</b> insurance plus market-linked investment, with higher charges and market risk.</li><li><b>Whole life:</b> cover to age 99–100, used for estate planning and wealth transfer.</li><li><b>Health &amp; critical illness:</b> protects savings from healthcare costs; critical illness pays a lump sum on diagnosis.</li></ul>
+<p><b>Role in asset allocation:</b> (a) a protection layer; (b) tax-efficient savings, with premiums under §80C and benefits generally exempt under §10(10D), subject to conditions; (c) portfolio stability from guaranteed products.</p>
+<p><b>Before including insurance:</b> (a) cover should be about <b>10–15× annual income</b>, not what fits the premium budget; (b) bundled products cost more than term cover plus separate investing; (c) lock-ins and surrender penalties; (d) guaranteed returns may not beat inflation.</p>`},
+{id:"s-514",dim:"d2",num:"5.1.4",title:"Post Office schemes",html:`
+<p>Safe, government-backed savings schemes with tax benefits and flexible tenures, recommended according to risk profile, tax needs and objectives.</p>
+<ul><li><b>Savings Account (SB):</b> liquid, 4.0%, interest up to ₹10,000 deductible under §80TTA.</li><li><b>Time Deposit (TD):</b> 1–5 years (6.9%–7.5%); the 5-year TD qualifies under §80C.</li><li><b>Recurring Deposit (RD):</b> 6.7%, from ₹100 a month, 5 years.</li><li><b>PPF:</b> 7.1%, 15 years (extendable), ₹500–₹1.5 lakh a year, <b>EEE</b> tax status.</li><li><b>Sukanya Samriddhi (SSY):</b> 8.2% for a girl child under 10, until she turns 21, EEE.</li><li><b>NSC:</b> 7.7%, 5 years, §80C.</li><li><b>Kisan Vikas Patra (KVP):</b> 7.5%; money doubles over a fixed period.</li><li><b>Mahila Samman Savings Certificate:</b> for women investors.</li><li><b>Monthly Income Scheme (MIS):</b> 7.4% paid monthly, maximum ₹9 lakh single / ₹15 lakh joint.</li><li><b>Senior Citizens Savings Scheme (SCSS):</b> 8.2% paid quarterly for those 60+ (55+ on VRS), maximum ₹30 lakh, §80C.</li></ul>
+<p>Full details are in the Deposit Lab (Table 5.4).</p>`},
+{id:"s-515",dim:"d2",num:"5.1.5",title:"Bank assets",html:`
+<p>Bank deposits provide <b>stability, liquidity and safety</b> rather than aggressive growth. Banks also offer PPF, senior citizen schemes and bonds such as SGBs.</p>
+<p><b>Fixed deposits:</b> 7 days to 10 years, a lump sum with predictable returns, good for emergency funds and short-term goals. A <b>5-year tax-saver FD</b> gives a §80C deduction up to ₹1.5 lakh, but the interest is fully taxable and there's no liquidity. A <b>sweep-in</b> facility moves surplus savings into an FD and back as needed. Indicative rates (Table 5.5): 3.50% for 7–45 days, up to 6.75% for 2–3 years; seniors get +0.50% (7.50% for 5–10 years).</p>
+<p><b>Recurring deposits:</b> fixed monthly deposits for 6 months to 10 years, suited to salaried savers. Disciplined, no lump sum, slightly lower than FD rates (Table 5.6: 5.75%–6.75%).</p>
+<div class="illus"><b class="t">Example · Rahul, 30, IT professional · ₹3,60,000 over 2 years</b>
+<p class="mono">FD: 3,60,000 × (1 + 0.0625/4)<sup>8</sup> = ₹4,07,539.36<br>RD: 15,000 × [(1 + 0.0675/12)<sup>24</sup> − 1] ÷ (0.0675/12) = ₹3,84,277.13</p>
+<p>The FD earns more in rupees because the whole sum is invested from day one; the RD suits someone who saves from monthly income.</p></div>
+${imp("Once fixed, a deposit misses out on higher rates if they rise. Interest is taxed at the investor's slab, which cuts post-tax returns for higher earners. FD and RD returns may not keep pace with inflation. Breaking an FD early usually means a lower rate and possibly a penalty. DICGC insures deposits only up to ₹5 lakh per depositor per bank, so plan larger deposits with this in mind.")}`},
+{id:"s-516",dim:"d2",num:"5.1.6",title:"Real estate",html:`
+<p>Buying property (residential, commercial, industrial or agricultural) for rental income, appreciation or development. It is tangible, an inflation hedge and a diversifier, but needs large capital, carries maintenance costs and is <b>illiquid</b>. Treat it as a long-term holding, not short-term wealth creation.</p>
+<ul><li><b>Residential:</b> appreciation plus rent, security, emotional value.</li><li><b>Commercial:</b> offices, malls and industrial space with higher rental yields, long leases and corporate tenants.</li></ul>
+${imp("Selling can take months or years. Transaction costs (stamp duty, registration, brokerage) total around 7–10% of the property value. Recurring costs include property tax, repairs and society charges, plus title checks and RERA registration. Rent is taxed at slab after the standard deduction, and capital gains depend on the holding period. Returns are cyclical and local, and values may stay flat for long periods.")}`},
+{id:"s-d3",dim:"d3",head:true,num:"5.2",title:"Contemporary Asset Classes",html:`<p>If traditional assets are the standard menu, contemporary assets are the <b>specialised dishes</b>. Driven by technology, innovation and the search for new returns and diversification, they can complement traditional investments but may bring more complexity, volatility, illiquidity or evolving regulation. Judge their suitability against goals, risk appetite, horizon and liquidity needs.</p>`},
+{id:"s-521",dim:"d3",num:"5.2.1",title:"Mutual funds",html:`
+<p>Mutual funds pool money from many investors into equities, bonds, commodities and money market instruments, run by <b>professional fund managers</b> against a stated objective (safety, income or growth). Types include equity, debt, hybrid, index and sector/thematic funds.</p>
+<p><b>Key characteristics:</b> (a) pooling; (b) professional management; (c) diversification; (d) liquidity, buying and selling at NAV on any business day; (e) a variety of fund types; (f) SEBI regulation and transparency; (g) affordability through SIPs and economies of scale; (h) dividend and growth options; (i) tax efficiency, e.g. ELSS, with capital-gains treatment depending on fund type and holding period.</p>
+<p>SIPs build discipline and SWPs automate withdrawals, which makes mutual funds a core tool for balancing risk and return across short and long-term goals.</p>`},
+{id:"s-522",dim:"d3",num:"5.2.2",title:"Derivatives",html:`
+<p>Instruments whose value <b>derives from an underlying</b> asset (stocks, bonds, commodities, currencies). They are used to hedge, speculate and add leverage, and carry high risk.</p>
+<ul><li><b>Forwards:</b> private, customised contracts with counterparty risk.</li><li><b>Futures:</b> standardised and exchange-traded, with daily settlement that lowers default risk.</li><li><b>Options:</b> the right but not the obligation to buy (call) or sell (put) at a fixed price.</li><li><b>Swaps:</b> exchanges of cash flows based on interest rates, currencies or other benchmarks.</li></ul>`},
+{id:"s-523",dim:"d3",num:"5.2.3",title:"Alternative investments & private credit",html:`
+<p><b>Alternative investments</b> are assets outside stocks, bonds and cash.</p>
+<p><b>Private credit</b> is non-bank lending by PE firms, AMCs and specialised funds directly to small and mid-sized companies that don't qualify for bank loans. It is negotiated privately, ranges from senior secured to junior unsecured, and can lend against assets such as railcars, aircraft and revenue streams. It grew after the 2008 crisis as Basel III made banks cautious; Moody's projects $3 trillion AUM by 2028.</p>
+<p><b>Characteristics:</b> (a) an <b>illiquidity premium</b>; (b) <b>floating rates</b> over SOFR, EURIBOR or SONIA; (c) backing by a <b>collateral pool</b>; (d) higher returns with steady cash flows but borrower-specific risk; (e) <b>covenant protection</b> such as DSCR, leverage limits and reporting.</p>
+<p><b>Instruments:</b> direct lending (middle-market companies), mezzanine debt (between senior debt and equity), distressed debt &amp; special situations (including DIP loans), venture debt (for VC-backed growth companies, without dilution), asset-backed lending (against receivables, inventory, PP&amp;E), and securitised instruments.</p>
+<p><b>Securitisation:</b> originate assets → pool them → transfer to an SPV → create tranches (Senior, Mezzanine, Equity) → issue to investors → pass cash flows to investors by priority. The originator unlocks capital and investors get diversified cash flows.</p>
+<p><b>Structured credit products:</b> CDO, CLO (leveraged loans), CMO (mortgage tranches by maturity), CBO (junk bonds repackaged), MBS, ABS (non-mortgage receivables), synthetic CDO (exposure through CDS), credit-linked notes (an embedded CDS).</p>`},
+{id:"s-d4",dim:"d4",head:true,num:"5.2.4",title:"Private Markets & New Assets",html:`<p>Listed property and infrastructure trusts, private equity and venture capital, tokenised ownership, and passion assets: access widens, but liquidity, valuation and regulation need care.</p>`},
+{id:"s-524",dim:"d4",num:"5.2.4–5.2.5",title:"REITs & InvITs",html:`
+<p><b>REITs</b> let investors own a share of income-producing real estate without managing property, earning distributions with liquidity and diversification. The largest Indian REITs by market cap (Jan 2026) are Knowledge Realty Trust (~₹53,151 cr), Embassy Office Parks (~₹40,076 cr), Mindspace (~₹31,106 cr), Brookfield India (~₹27,300 cr) and Nexus Select (~₹24,442 cr, retail).</p>
+<p><b>InvITs</b> pool money into infrastructure (highways, transmission lines, towers, pipelines) and distribute steady income, e.g. IndiGrid, PowerGrid InvIT, NHAI InvIT, IRB InvIT, Energy Infrastructure Trust (gas pipelines).</p>`},
+{id:"s-526",dim:"d4",num:"5.2.6",title:"Private equity & venture capital",html:`
+<p>Both buy stakes in <b>unlisted</b> companies, at different life stages. <b>PE</b> targets mature businesses through buyouts, growth equity or turnarounds, often with control, and improves operations before exiting. <b>VC</b> backs early-stage, high-growth companies for minority stakes and accepts many failures for a few outsized winners.</p>
+<p>Both are accessed through SEBI-regulated <b>AIFs</b> with <b>“2 and 20”</b> fees: about 2% a year on committed capital plus 20% carry on profits above a hurdle. Capital is drawn down over time through capital calls and locked for the fund's life (7–10 years), with exits by IPO, strategic sale or secondary sale. They suit HNI/UHNI clients who can bear multi-year illiquidity and meet AIF minimums, as a <b>small satellite allocation</b>.</p>`},
+{id:"s-527",dim:"d4",num:"5.2.7",title:"Digital assets (tokenisation)",html:`
+<p>Tokenisation converts ownership rights in a real asset (real estate, gold, art, private credit) into a <b>blockchain token</b>. Each token is a proportionate, verifiable claim, so investors can buy a fraction for ₹5,000–10,000 and earn the same percentage return as HNIs.</p>
+<p><b>Appeal:</b> fractionalisation, improved liquidity in principle, and broader access. <b>Risks:</b> India's framework is still evolving; enforceability depends on the legal structure, not the blockchain; secondary liquidity is often thin; there is platform and custodian risk; and token prices can diverge from the asset's value. Treat tokenisation as an <b>access mechanism on top of the asset's risk</b>, not a way to reduce risk.</p>`},
+{id:"s-528",dim:"d4",num:"5.2.8",title:"Collectibles & passion assets",html:`
+<p>Fine art, vintage cars, rare wine and spirits, luxury watches, memorabilia, coins, stamps, sneakers and handbags. The global luxury watch market was valued at USD 59.97 bn in 2025 and is projected to reach USD 171.64 bn by 2034 (12.46% CAGR), with Asia Pacific holding a 41.79% share.</p>
+<p>Returns are highly volatile (only a few items deliver outsized gains) and the assets are illiquid. Three risks stand out: <b>authentication and provenance</b>, <b>carrying costs</b> (insurance, storage, restoration), and <b>subjective, thinly traded valuation</b>. Hold them as a small satellite reflecting genuine interest and expertise, not as core wealth building.</p>
+<p><b>Bringing it together:</b> understanding each asset alone is only the start. Financial planning combines these building blocks around income, liabilities, priorities and life milestones (Table 5.11).</p>`},
+{id:"s-conc",dim:null,num:"✦",title:"Let's recapitulate",html:`<ul>
+<li>Money market instruments, bank FDs and post office schemes sit at the bottom of the risk scale: capital safety and high liquidity.</li>
+<li>Post office schemes are government-backed, which removes credit risk but often means lower returns.</li>
+<li>Equities are usually liquid but volatile, and are favoured for long-term wealth building.</li>
+<li>Real estate offers good returns but low liquidity; REITs give more liquid access to property.</li>
+<li>Collectibles (art, cars, wine, watches) are highly illiquid.</li>
+<li>Mutual funds pool money under professional management for diversification.</li>
+<li>Private credit is non-bank lending to SMEs that don't qualify for bank loans or equity.</li>
+<li>PE and VC demand 5–10 year lock-ins with very low liquidity, suitable only as a satellite for sophisticated long-horizon investors.</li>
+<li>Tokenisation enables fractional blockchain stakes from a few thousand rupees, but regulation is evolving and it adds platform and custodian risk.</li>
+<li>Cryptocurrencies and derivatives sit at the extreme of risk. In India, crypto gains are taxed at a flat 30% with no loss offset.</li>
+<li>Hedge funds, structured products and P2P lending sit in the middle, with lock-ups, counterparty risk and default risk.</li>
+<li><b>The three levers, risk, return and liquidity, recur everywhere. No asset optimises all three, so portfolios blend asset classes.</b></li></ul>`}
+];
+
+/* Table 5.11 */
+const LV={"Very Low":1,"Low":2,"Low-Moderate":2.5,"Moderate":3,"Medium-High":3.5,"Moderate-High":3.5,"High-Moderate":3.5,"High-Low":3,"Low-High":3,"High":4,"Very High":5,"Extremely High":5.5,"Nil":0,"Nil-Low":1,"Variable":3};
+const A511=[
+ {n:"Cash & Money Market",risk:"Very Low",ret:"Low (1–4%)",liq:"Very High",safe:"Very High",cost:"Very Low",reg:"Central banks, SEBI"},
+ {n:"Bank Savings Account",risk:"Very Low",ret:"2.5–4%",liq:"Very High",safe:"Very High",cost:"Nil",reg:"RBI"},
+ {n:"Bank FDs",risk:"Very Low",ret:"5–7.5%",liq:"Low",safe:"Very High",cost:"Low",reg:"RBI"},
+ {n:"Post Office Schemes",risk:"Low",ret:"4–8.2%",liq:"Low-High",safe:"Very High",cost:"Nil-Low",reg:"Ministry of Finance"},
+ {n:"Fixed Income (Bonds)",risk:"Low-Moderate",ret:"Moderate (4–8%)",liq:"Medium-High",safe:"High-Moderate",cost:"Low-Moderate",reg:"RBI, SEBI"},
+ {n:"Mutual Funds",risk:"Low-High",ret:"4–15%",liq:"High-Low",safe:"Moderate",cost:"Low",reg:"SEBI, SEC"},
+ {n:"Equities (Stocks)",risk:"High",ret:"High (8–15%)",liq:"High-Low",safe:"Low-Moderate",cost:"Moderate",reg:"SEBI, SEC, FCA"},
+ {n:"Real Estate",risk:"Moderate-High",ret:"Moderate-High (5–12%)",liq:"Low",safe:"Moderate",cost:"Very High",reg:"Local govt, RERA"},
+ {n:"Commodities",risk:"Moderate-High",ret:"Variable",liq:"High-Low",safe:"Low-Moderate",cost:"Moderate-High",reg:"SEBI, CFTC"},
+ {n:"ULIPs",risk:"Moderate-High",ret:"8–12%",liq:"Low",safe:"Moderate",cost:"High",reg:"IRDAI + SEBI"},
+ {n:"Cryptocurrencies",risk:"Very High",ret:"Extremely High",liq:"High-Low",safe:"Very Low",cost:"Low-Moderate",reg:"Unregulated"},
+ {n:"Private Equity",risk:"Very High",ret:"15–30%+",liq:"Very Low",safe:"Low",cost:"Very High",reg:"SEBI"},
+ {n:"Derivatives",risk:"Very High",ret:"High",liq:"High",safe:"Very Low",cost:"Moderate",reg:"SEBI"},
+ {n:"Collectibles",risk:"Very High",ret:"Variable",liq:"Very Low",safe:"Low",cost:"Very High",reg:"Unregulated"}
+];
+const ASSET_NOTE={"Cash & Money Market":"T-Bills, CDs, CPs: parking money safely for up to a year.","Bank Savings Account":"Instant access; DICGC cover up to ₹5 lakh per bank.","Bank FDs":"Predictable lump-sum returns; interest taxed at slab; early exit carries a penalty.","Post Office Schemes":"Government-backed; PPF, SSY and SCSS add tax benefits; liquidity varies by scheme.","Fixed Income (Bonds)":"Regular coupons; watch interest-rate, credit and liquidity risk.","Mutual Funds":"Risk depends on the fund type, from liquid funds to small-cap equity.","Equities (Stocks)":"Ownership with residual claim; volatile but the long-term growth engine.","Real Estate":"Tangible and an inflation hedge; 7–10% transaction costs; slow to sell.","Commodities":"Gold, metals and energy; returns vary with cycles.","ULIPs":"Insurance plus investment; higher charges, lock-in.","Cryptocurrencies":"Extreme volatility; flat 30% tax with no loss offset in India.","Private Equity":"5–10 year lock-in, 2-and-20 fees; HNI satellite only.","Derivatives":"Leverage cuts both ways; for hedging or speculation.","Collectibles":"Passion assets: authentication, carrying costs, subjective valuation."};
+const safeCol=s=>{const v=LV[s];return v>=4?"var(--ok)":v>=2.5?"var(--brass)":"var(--bad)"};
+const lvlCls=v=>v>=4?"g-ok":v>=2.5?"g-warn":"g-bad";
+
+/* Post office Table 5.4 */
+const PO=[
+ ["Savings Account","Individuals, minors, joint","4.0%","Quarterly","None","Up to ₹10,000 (80TTA)","₹500","No limit","Yes (guardian)","No",["minor"]],
+ ["Recurring Deposit (RD)","Individuals, minors, joint","6.7%","Quarterly","5 years","No","₹100/month","No limit","Yes","No",["minor"]],
+ ["Time Deposit (TD)","Individuals, minors, joint","1Y 6.9% · 2Y 7.0% · 3Y 7.1% · 5Y 7.5%","Quarterly","1–5 years","5Y TD: 80C (₹1.5L)","₹1,000","No limit","Yes","No (except NRE/NRO)",["tax","minor"]],
+ ["Monthly Income Scheme (MIS)","Individuals, minors (≥10Y)","7.4% (monthly payout)","Monthly","5 years","No","₹1,000","₹9L single, ₹15L joint","Yes (≥10Y)","No",["income","minor"]],
+ ["Senior Citizens Savings Scheme (SCSS)","≥60Y (or 55Y+ VRS)","8.2%","Quarterly","5Y (extendable)","80C (₹1.5L)","₹1,000","₹30L","No","No",["tax","income","senior"]],
+ ["Public Provident Fund (PPF)","Individuals, minors","7.1%","Annually","15Y (extendable)","EEE (80C + tax-free)","₹500/year","₹1.5L/year","Yes","No",["tax","minor"]],
+ ["Kisan Vikas Patra (KVP)","Individuals, minors","7.5%","Annually","2Y 6M","No","₹1,000","No limit","Yes","No",["minor"]],
+ ["Sukanya Samriddhi Yojana (SSY)","Girl child (<10Y)","8.2%","Annually","Until girl turns 21","EEE (80C + tax-free)","₹250/year","₹1.5L/year","Yes (girls only)","No",["tax","minor"]],
+ ["National Savings Certificate (NSC)","Individuals, minors","7.7%","Annually","5Y","80C (₹1.5L)","₹1,000","No limit","Yes","No",["tax","minor"]],
+ ["5-Year Post Office TD","Individuals, minors","7.5%","Quarterly","5Y","80C (₹1.5L)","₹1,000","No limit","Yes","No",["tax","minor"]]
+];
+/* FD / RD rate tables 5.5 & 5.6 */
+const FD_T=[[45,3.5,4],[179,4.75,5.25],[210,5.5,6],[365,5.75,6.25],[730,6.5,7],[1095,6.75,7.25],[1825,6.5,7],[3650,6.5,7.5]];
+const RD_T=[[6,5.75,6.25],[9,6,6.5],[12,6.5,7],[15,6.75,7.25],[24,6.75,7.25],[36,6.75,7.25],[60,6.5,7.5]];
+
+/* Alternatives tables */
+const T57=[["Direct Lending","Senior secured, unitranche, club deals","Moderate","8–12%","Very low (3–7 yr lock-in)","High (collateral + covenants)","Moderate","SEBI (AIFs), RBI"],["Mezzanine Debt","Subordinated debt, convertible mezzanine, warrants","High","12–18%","Very low (5–8 yr)","Moderate-low (subordinate)","High (structuring + equity kicker)","SEBI (AIFs)"],["Distressed / Special Situations","DIP finance, turnaround loans, distressed-for-control","Very High","15–18%","Extremely low","Low (default & legal risk)","High (legal, advisory)","Insolvency regulators, SEBI"],["Venture Debt","Term loans, equipment financing, warrants","High","10–18%","Very low","Low (startup failure risk)","Moderate-high","SEBI, RBI"],["Asset Based Lending","Receivables, inventory, equipment loans","Moderate","7–11%","Low-moderate","High (asset-backed)","Moderate","RBI, SEBI"],["Real Estate Credit","Bridge loans, construction finance, REIT debt","Moderate-High","9–14%","Low","Moderate (market cycles)","Moderate-high","RERA, SEBI"],["Securitisation / Structured","CLOs, RMBS, CMBS, loan pools","Varies by tranche","6–15%","Low","Senior high / junior low","Moderate","SEBI, RBI"]];
+const T510=[["Private Equity","Buyouts, VC, growth equity","Very High","15–30%+","Very low (5–10 yr lock-in)","Low (high failure rate)","Very high (2–20% fees + diligence)","SEBI"],["Hedge Funds","Long/short equity, global macro","High","8–15%","Low (lock-up periods)","Moderate (leverage risks)","High (2% mgmt + 20% performance)","SEBI"],["Real Estate (indirect)","REITs & InvITs","Moderate-High","7–12%","Low (illiquid)","Moderate (market cycles)","–","RERA, SEBI (REITs)"],["Structured Products","Market-linked notes, convertibles","High","6–10%+","Low (complex exit)","Low (counterparty risk)","Moderate (issuer fees)","SEBI"],["P2P Lending","Crowdfunding, consumer loans","High","8–15%","Low (loan tenure)","Low (default risk)","Moderate (platform fees)","RBI"],["Angel Investing","Early-stage startups","Extreme","20%+ (if successful)","Very low (exit via IPO/acquisition)","Very low (90% fail)","High (legal, due diligence)","SEBI (AIFs)"]];
+const T58=[["Knowledge Realty Trust","REIT","₹53,151 cr","Blackstone & Sattva Group"],["Embassy Office Parks REIT","REIT","₹40,076 cr","Embassy Group & Blackstone"],["Mindspace Business Parks REIT","REIT","₹31,106 cr","K Raheja Corp"],["Brookfield India Real Estate Trust","REIT","₹27,300 cr","Brookfield Asset Management"],["Nexus Select Trust (retail)","REIT","₹24,442 cr","Blackstone"],["IndiGrid Infrastructure Trust","InvIT · power transmission","–","KKR & Sterlite Power"],["PowerGrid InvIT","InvIT · power transmission","–","Power Grid Corporation"],["NHAI InvIT","InvIT · roads","–","National Highways Authority of India"],["IRB InvIT Fund","InvIT · roads","–","IRB Infrastructure"],["Data Infrastructure Trust","InvIT · digital towers","–","Reliance Group"],["Energy Infrastructure Trust","InvIT · gas pipelines","–","Brookfield"],["Indus Infra Trust","InvIT · roads","–","G R Infraprojects"]];
+const BOND_CLASSES=[["A","Security",["Secured: backed by assets","Unsecured: no asset claim"]],["B","Coupon",["Plain vanilla (fixed)","Zero coupon / deep discount","Floating rate"]],["C","Convertibility",["Fully convertible","Partially convertible","Non-convertible (NCD)","Optionally convertible"]],["D","Redemption",["Redeemable","Irredeemable (perpetual)"]],["E","Embedded options",["Callable: issuer's right","Puttable: investor's right"]]];
+const RISKS=[["1","Interest rate risk","When rates rise, bond prices fall, so you may get less if you sell before maturity."],["2","Credit risk","The issuer may fail to pay interest or principal (default)."],["3","Inflation risk","Inflation erodes the purchasing power of fixed returns."],["4","Reinvestment risk","Coupons may have to be reinvested at lower rates."],["5","Liquidity risk","Some bonds are hard to sell quickly or trade at lower prices."],["6","Call risk","The issuer may redeem early, forcing reinvestment at lower rates."],["7","Prepayment risk","Borrowers may prepay when rates fall, so expected income is lost."],["✓","Key takeaway","Know the risks, do your research, check credit quality, match maturity to goals, diversify."]];
+const SEC_STEPS=[["Originate","Banks and NBFCs make home, auto, credit-card or infrastructure loans."],["Pool","Loans with similar cash-flow profiles are combined, diversifying credit exposure."],["Transfer to SPV","A Special Purpose Vehicle holds the pool, isolating it from the originator's balance sheet."],["Create securities","The SPV slices expected cash flows into tranches: Senior, Mezzanine, Equity."],["Issue","Investors choose tranches by their desired risk, return and liquidity."],["Cash flows","Borrower repayments flow to investors by priority: senior first, equity last."]];
+
+const MCQ=[
+["The primary purpose of understanding investible assets in wealth management is to:",["Identify the asset offering the highest return","Select products based only on the client's risk profile","Align asset characteristics with the client's financial objectives and constraints","Maximise the number of assets in a portfolio"],2,"Each asset's liquidity, tax and risk-return profile must fit the client's goals, risk tolerance and horizon (Introduction)."],
+["Which characteristic distinguishes equity from fixed-income securities most fundamentally?",["Equity always provides higher income","Equity represents an ownership interest in a company","Equity has a fixed maturity","Equity guarantees repayment of principal"],1,"Shareholders are part-owners, not lenders (§5.1.1)."],
+["An equity shareholder is described as a residual claimant because:",["Dividends are paid before interest","Shareholders receive guaranteed income","Shareholders have a claim after other obligations have been settled","Shareholders have priority over secured creditors"],2,"Equity is paid only after debts, liabilities and preferred dividends (§5.1.1)."],
+["Which of the following is generally considered a money market instrument?",["Equity shares","Treasury Bills","Long-term corporate bonds","Real estate"],1,"T-Bills of 91/182/364 days are the epitome of short-term securities (§5.1.2.1)."],
+["The primary attraction of money market instruments is:",["High capital appreciation","High liquidity and relatively low risk","Unlimited maturity","Participation in corporate ownership"],1,"Short tenure, high liquidity and low default risk, with lower returns (§5.1.2.1)."],
+["A bond with a coupon linked to a benchmark interest rate is known as a:",["Zero Coupon Bond","Floating Rate Bond","Deep Discount Bond","Perpetual Equity"],1,"FRB coupons reset with MIBOR, SOFR, G-Sec and similar benchmarks (§5.1.2.2 B)."],
+["Which statement best describes a callable bond?",["The investor can demand repayment at any time","The issuer has the right to redeem the bond before maturity","The bond automatically converts into equity","The bond has no interest payments"],1,"Callable means the issuer's right, often used when rates fall (§5.1.2.2 E)."],
+["A puttable bond provides the investor with:",["The right to convert the bond into equity","The right to sell the bond back to the issuer under specified conditions","A guaranteed capital gain","Unlimited liquidity in the secondary market"],1,"The put is the investor's protection against rising rates or credit deterioration (§5.1.2.2 E)."],
+["From a wealth management perspective, insurance should primarily be viewed as:",["A high-return investment product","A speculative asset","A risk-management and financial protection tool","A substitute for equity investments"],2,"Insurance is a risk-management tool, not a return generator (§5.1.3)."],
+["Which of the following best distinguishes an FD from an RD?",["FD requires periodic deposits, while RD requires a lump sum","FD is generally a lump-sum investment, while RD involves regular deposits","Both require identical investment patterns","RD has no defined tenure"],1,"Rahul's example: ₹3.6 lakh lump sum vs ₹15,000 a month (§5.1.5)."],
+["The principal investment advantage of real estate is accompanied by which significant limitation?",["High liquidity","Low transaction costs","Illiquidity and substantial transaction costs","Guaranteed capital appreciation"],2,"Sales take months or years and costs run about 7–10% of value (§5.1.6)."],
+["Mutual funds primarily create value for investors by:",["Guaranteeing positive returns","Pooling investor money and providing professional management and diversification","Eliminating market risk","Providing only exposure to equity markets"],1,"Pooling, professional management and diversification are the core features (§5.2.1)."],
+["Which statement correctly describes a derivative?",["It represents direct ownership of physical property","Its value is derived from an underlying asset or reference","It always provides guaranteed returns","It can only be used for long-term investment"],1,"Forwards, futures, options and swaps all derive value from an underlying (§5.2.2)."],
+["Private credit differs from traditional publicly traded debt primarily because:",["It involves only government borrowers","It represents non-bank lending arranged privately with borrowers","It has no credit risk","It is always highly liquid"],1,"It is negotiated privately by non-bank lenders with SMEs (§5.2.3.1)."],
+["Which of the following best captures the role of alternative investments in a wealth management portfolio?",["They should replace all traditional asset classes","They always provide higher returns with lower risk","They can provide diversification and alternative sources of return but may involve greater complexity and illiquidity","They are suitable for every investor irrespective of risk capacity"],2,"Complement, not replace; judge suitability carefully (§5.2)."]
+];
+const TPQ=[
+["Two clients have identical wealth of ₹5 crore, but one requires substantial liquidity while the other has a 15-year investment horizon. Why might their portfolios look completely different despite having the same level of wealth?","Use the Asset Map matcher with each need. Liquidity and horizon, not wealth, drive the asset mix."],
+["A client insists that the highest return asset is automatically the best investment. How would you explain the difference between return potential and investment suitability?","The three levers: risk, return, liquidity. Look at private equity's or crypto's safety and liquidity in Table 5.11."],
+["An investor has 80% of the portfolio in equity because the assets have historically delivered attractive long-term returns. What risks could arise if the investor simultaneously has substantial short-term financial obligations?","Volatility plus the risk of a forced sale at the wrong time; match short-term needs with money market, FDs or liquid funds."],
+["A client considers government securities to be “risk-free” and therefore assumes that they cannot lose money under any circumstances. How would you distinguish default risk from market risk in explaining this assumption?","Use the Bond Lab: zero default risk, but price falls when yields rise if sold before maturity. Add inflation risk."],
+["An investor has ₹2 crore in real estate but requires ₹40 lakh within the next six months for a child's overseas education. What does this situation reveal about the difference between wealth and liquidity?","Real estate's low liquidity and 7–10% costs; contrast net worth with accessible cash."]
+];
+
+/* knowledge base */
+const strip=h=>h.replace(/<sup>/g,"^").replace(/<tr>/g,"\n").replace(/<\/t[dh]>/g," | ").replace(/<br>/g,"\n").replace(/<\/p>|<\/li>|<\/div>/g,"\n").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/\n\s*\n+/g,"\n").trim();
+const KNOW=S.map(s=>`## ${s.num} ${s.title}\n${strip(s.html)}`).join("\n\n")
+ +"\n\n## Table 5.11 Comprehensive table (risk | expected return | liquidity | safety | transaction costs | regulator)\n"+A511.map(a=>`${a.n}: ${a.risk} | ${a.ret} | ${a.liq} | ${a.safe} | ${a.cost} | ${a.reg}`).join("\n")
+ +"\n\n## Table 5.4 Post Office schemes (for whom | rate | compounding | lock-in | tax | min | max | minor | NRI)\n"+PO.map(r=>r.slice(0,10).join(" | ")).join("\n")
+ +"\n\n## Table 5.5 FD rates (regular/senior): 7–45d 3.50/4.00; 46–179d 4.75/5.25; 180–210d 5.50/6.00; 211d–1y 5.75/6.25; 1–2y 6.50/7.00; 2–3y 6.75/7.25; 3–5y 6.50/7.00; 5–10y 6.50/7.50\n## Table 5.6 RD rates: 6m 5.75/6.25; 9m 6.00/6.50; 1y 6.50/7.00; 15m 6.75/7.25; 2y 6.75/7.25; 3y 6.75/7.25; 5y 6.50/7.50"
+ +"\n\n## Table 5.7 Private credit (type | examples | risk | return | liquidity | safety | costs | regulator)\n"+T57.map(r=>r.join(" | ")).join("\n")
+ +"\n\n## Table 5.10 Alternative investments\n"+T510.map(r=>r.join(" | ")).join("\n")
+ +"\n\n## Risks in bonds\n"+RISKS.map(r=>r[1]+": "+r[2]).join("\n")
+ +"\n\n## Chapter MCQs with answers\n"+MCQ.map((m,i)=>`${i+1}. ${m[0]} Answer: ${m[1][m[2]]}`).join("\n");
+const CHUNKS=S.flatMap(s=>strip(s.html).split("\n").filter(x=>x.length>40).map(t=>({sec:s,t})));
+
+/* ================= PROGRESS ================= */
+let done=new Set(store.get("done",[]));
+let mcqState=store.get("mcq",{});
+let visited=new Set(store.get("visited",[]));
+const learnable=S.filter(s=>!s.head);
+const TOOLS=["asset-map","deposits","bonds","alternatives","tutor"];
+function updateProgress(){
+  const secs=learnable.filter(s=>done.has(s.id)).length;
+  const answered=Object.keys(mcqState).length,right=Object.values(mcqState).filter(v=>v.ok).length;
+  const tools=TOOLS.filter(v=>visited.has(v)).length;
+  const pct=Math.round(100*(secs/learnable.length*0.55+answered/MCQ.length*0.3+tools/TOOLS.length*0.15));
+  $("#ringFg").style.strokeDashoffset=226.2*(1-pct/100);$("#ringTxt").textContent=pct+"%";
+  $("#progLabel").textContent=pct>=90?"Chapter mastered":pct>=60?"Well on your way":pct>=25?"Building momentum":pct>0?"Off to a start":"Just getting started";
+  $("#progDetail").textContent=`${secs} of ${learnable.length} sections · ${right}/${MCQ.length} MCQs correct · ${tools}/${TOOLS.length} tools used`;
+  DIMS.forEach(d=>{const all=learnable.filter(s=>s.dim===d.id),k=all.filter(s=>done.has(s.id)).length;const b=$(`#bar-${d.id}`);if(b)b.style.width=(all.length?100*k/all.length:0)+"%"});
+  $$("#toc a[data-s]").forEach(a=>{const ck=a.querySelector(".ck");if(ck)ck.textContent=done.has(a.dataset.s)?"✓":""});
+}
+
+/* ================= OVERVIEW + LEARN ================= */
+$("#dims").innerHTML=DIMS.map((d,i)=>`<a class="dim" href="#learn" data-jump="s-${d.id}">${i<3?'<span class="flow-arrow" aria-hidden="true">→</span>':""}<span class="step">${d.num} · Part ${i+1}</span><h3>${d.title}</h3><ul>${d.items.map(x=>`<li>${x}</li>`).join("")}</ul><div class="bar"><i id="bar-${d.id}"></i></div></a>`).join("");
+const START=[["learn","Read","The complete chapter with every table and example."],["asset-map","Compare","14 asset classes on risk, liquidity and safety, with a client matcher."],["deposits","Calculate","FD vs RD, tax and inflation, plus every Post Office scheme."],["tutor","Ask","A tutor grounded in this chapter, in four teaching styles."]];
+$("#startCards").innerHTML=START.map(s=>`<a class="card" href="#${s[0]}" style="text-decoration:none;color:inherit;display:grid;gap:6px"><span class="eyebrow">${s[1]}</span><span style="font-size:14px;color:var(--muted)">${s[2]}</span><span style="color:var(--brass-ink);font-size:14px;font-weight:600">Open →</span></a>`).join("");
+$("#toc").innerHTML=S.map(s=>`<a href="#learn" data-jump="${s.id}" ${s.head?'class="d"':`data-s="${s.id}"`}><span class="mono">${s.num}</span><span>${s.title}</span>${s.head?"":'<span class="ck"></span>'}</a>`).join("");
+$("#sections").innerHTML=S.map(s=>`<article class="sec${s.head?" dimhead":""}" id="${s.id}">
+ <div class="h"><span class="mono">${s.num}</span><h3>${s.title}</h3></div>
+ <div class="prose">${s.html}</div>
+ ${s.head?"":`<div class="sec-actions"><button class="btn sm done-btn" data-done="${s.id}" aria-pressed="${done.has(s.id)}">${done.has(s.id)?"✓ Understood":"Mark as understood"}</button><button class="btn sm" data-explain="${s.id}">Explain</button><button class="btn sm" data-quiz="${s.id}">Quiz me</button></div>`}
+</article>`).join("");
+document.addEventListener("click",e=>{
+  const j=e.target.closest("[data-jump]");
+  if(j){e.preventDefault();go("learn");requestAnimationFrame(()=>document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:"smooth",block:"start"}));return}
+  const d=e.target.closest("[data-done]");
+  if(d){const id=d.dataset.done;done.has(id)?done.delete(id):done.add(id);store.set("done",[...done]);d.setAttribute("aria-pressed",done.has(id));d.textContent=done.has(id)?"✓ Understood":"Mark as understood";updateProgress();return}
+  const x=e.target.closest("[data-explain]");
+  if(x){const s=S.find(s=>s.id===x.dataset.explain);ask(`Explain section ${s.num} "${s.title}" so I really understand it. Use an example and end with one check-your-understanding question.`);return}
+  const q=e.target.closest("[data-quiz]");
+  if(q){const s=S.find(s=>s.id===q.dataset.quiz);go("practice");aiQuiz(s);return}
+  const a=e.target.closest("[data-ask]");
+  if(a){ask(a.dataset.ask);return}
+});
+
+/* ================= ASSET MAP ================= */
+let asel=6;
+const LBL={"Post Office Schemes":["b","middle"],"Mutual Funds":["a","middle"],"Commodities":["b","middle"],"Equities (Stocks)":["a","middle"],"Cryptocurrencies":["b","end",8]};
+const xOf=a=>LV[a.risk],yOf=a=>LV[a.liq];
+function renderMap(){
+  const W=640,H=420,L=70,R=20,T=20,B=56,xs=v=>L+(v-0.5)/(5.5-0.5)*(W-L-R),ys=v=>T+(1-(v-0.5)/(5.5-0.5))*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Asset classes by risk and liquidity">`;
+  const lab=["","Very Low","Low","Moderate","High","Very High"];
+  for(let i=1;i<=5;i++){s+=`<line class="gl" x1="${xs(i)}" y1="${T}" x2="${xs(i)}" y2="${H-B}"></line><line class="gl" x1="${L}" y1="${ys(i)}" x2="${W-R}" y2="${ys(i)}"></line><text x="${xs(i)}" y="${H-B+16}" text-anchor="middle">${lab[i]}</text><text x="${L-8}" y="${ys(i)+3}" text-anchor="end">${lab[i]}</text>`}
+  s+=`<line class="ax" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line><line class="ax" x1="${L}" y1="${T}" x2="${L}" y2="${H-B}"></line>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle" style="fill:var(--ink);font-size:11px">RISK LEVEL →</text><text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink);font-size:11px">LIQUIDITY →</text>`;
+  const seen={};const m=matchState();
+  A511.forEach((a,i)=>{const k=xOf(a)+"|"+yOf(a);const n=seen[k]=(seen[k]||0)+1;const off=[[0,0],[16,-14],[-16,14],[16,14],[-16,-14]][(n-1)%5];
+    const cx=xs(xOf(a))+off[0],cy=ys(yOf(a))+off[1];const f=fitOf(a,m);
+    const left=cx>W-150,lp=LBL[a.n];let tx=cx+(left?-12:12),ty=cy+4,an=left?"end":"start";if(lp){tx=cx+(lp[2]||0);ty=cy+(lp[0]==="a"?-13:21);an=lp[1]}s+=`<g class="pt${i===asel?" sel":""}${f==="avoid"?" dim":""}" data-a="${i}" tabindex="0" role="button" aria-label="${a.n}"><circle cx="${cx}" cy="${cy}" r="8" fill="${safeCol(a.safe)}"></circle><text x="${tx}" y="${ty}" text-anchor="${an}">${a.n}</text></g>`});
+  s+="</svg>";$("#mapsvg").innerHTML=s;
+  const a=A511[asel];
+  $("#prof").innerHTML=`<div class="eyebrow">Asset profile</div><h3 style="font-size:22px">${a.n}</h3><p style="font-size:14px;color:var(--muted)">${ASSET_NOTE[a.n]}</p><dl>${[["Risk level",a.risk],["Expected return",a.ret],["Liquidity",a.liq],["Safety",a.safe],["Transaction costs",a.cost],["Primary regulator",a.reg]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl><button class="btn sm" style="justify-self:start" data-ask="Explain ${a.n} as an asset class from Chapter 5: its risk, return, liquidity and safety, who it suits, and one common mistake investors make with it.">Ask the tutor about ${a.n}</button>`;
+}
+$("#mapsvg").addEventListener("click",e=>{const g=e.target.closest(".pt");if(g){asel=+g.dataset.a;renderMap()}});
+$("#mapsvg").addEventListener("keydown",e=>{const g=e.target.closest(".pt");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();asel=+g.dataset.a;renderMap()}});
+let MS=store.get("match",{liq:"1",risk:"1",reg:"1"});
+const MPRESET=[["₹40 lakh in 6 months",{liq:"1",risk:"1",reg:"1"}],["15-year horizon, growth",{liq:"3",risk:"3",reg:"1"}],["Retiree, steady income",{liq:"2",risk:"1",reg:"1"}]];
+$("#m-presets").innerHTML=MPRESET.map((p,i)=>`<button class="btn sm" data-mp="${i}">${p[0]}</button>`).join("");
+$("#m-presets").addEventListener("click",e=>{const b=e.target.closest("[data-mp]");if(b){MS={...MPRESET[+b.dataset.mp][1]};applyMatch()}});
+function matchState(){return MS}
+function fitOf(a,m){const liqNeed={1:4,2:2.5,3:1}[m.liq],riskMax={1:2.5,2:3.5,3:5}[m.risk];
+  const liqLow=a.liq.split("-"),liqMin=Math.min(...liqLow.map(x=>LV[x]??LV[a.liq]??3));
+  const riskV=a.risk==="Low-High"?(m.risk==="1"?2:3):LV[a.risk];
+  if(m.reg==="1"&&a.reg==="Unregulated")return"avoid";
+  if(riskV>riskMax)return"avoid";
+  if((LV[a.liq]??liqMin)<liqNeed&&liqMin<liqNeed)return"avoid";
+  return"fit"}
+function why(a,m){const liqNeed={1:4,2:2.5,3:1}[m.liq],riskMax={1:2.5,2:3.5,3:5}[m.risk];const r=[];
+  if(m.reg==="1"&&a.reg==="Unregulated")r.push("unregulated");
+  const riskV=a.risk==="Low-High"?(m.risk==="1"?2:3):LV[a.risk];if(riskV>riskMax)r.push(`risk ${a.risk.toLowerCase()}`);
+  const liqMin=Math.min(...a.liq.split("-").map(x=>LV[x]??3));if((LV[a.liq]??liqMin)<liqNeed&&liqMin<liqNeed)r.push(`liquidity ${a.liq.toLowerCase()}`);
+  return r.join(", ")}
+function applyMatch(){store.set("match",MS);
+  [["#m-liq","liq"],["#m-risk","risk"],["#m-reg","reg"]].forEach(([id,k])=>$$(id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===MS[k])));
+  const fit=A511.filter(a=>fitOf(a,MS)==="fit"),av=A511.filter(a=>fitOf(a,MS)==="avoid");
+  $("#m-fit").innerHTML=fit.length?fit.map(a=>`<div class="fit"><span>${a.n}<small>Return ${a.ret} · liquidity ${a.liq} · safety ${a.safe}</small></span><span class="grade g-ok">Fits</span></div>`).join(""):`<p style="color:var(--muted);font-size:14px">Nothing fits all three conditions. Relax one lever.</p>`;
+  $("#m-avoid").innerHTML=av.map(a=>`<div class="fit"><span>${a.n}<small>${why(a,MS)}</small></span><span class="grade g-bad">Avoid</span></div>`).join("");
+  renderMap()}
+[["#m-liq","liq"],["#m-risk","risk"],["#m-reg","reg"]].forEach(([id,k])=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b){MS[k]=b.dataset.v;applyMatch()}}));
+applyMatch();
+$("#m-ai").onclick=()=>{const L={1:"within 6 months",2:"in 1–5 years",3:"after 5+ years"},R={1:"low",2:"moderate",3:"high"};ask(`A client needs the money ${L[MS.liq]}, can bear ${R[MS.risk]} risk${MS.reg==="1"?" and wants regulated products only":""}. Using Chapter 5's Table 5.11 and the three levers (risk, return, liquidity), propose a sample allocation across suitable asset classes with percentages and reasons, and name what to avoid.`)};
+let sortK=null,sortD=1;
+const COLS=[["n","Asset class"],["risk","Risk level"],["ret","Expected return"],["liq","Liquidity"],["safe","Safety"],["cost","Transaction costs"],["reg","Primary regulator"]];
+function renderT511(){let rows=A511.map((a,i)=>({...a,i}));if(sortK){rows.sort((x,y)=>{const a=LV[x[sortK]],b=LV[y[sortK]];if(a!=null&&b!=null)return(a-b)*sortD;return String(x[sortK]).localeCompare(String(y[sortK]))*sortD})}
+  $("#t511").innerHTML=`<tr>${COLS.map(c=>`<th data-k="${c[0]}" aria-sort="${sortK===c[0]?(sortD>0?"ascending":"descending"):"none"}">${c[1]}${sortK===c[0]?(sortD>0?" ↑":" ↓"):""}</th>`).join("")}</tr>`+rows.map(a=>`<tr class="${a.i===asel?"hl":""}"><td><b>${a.n}</b></td>${["risk","ret","liq","safe","cost"].map(k=>`<td>${LV[a[k]]!=null&&k!=="ret"?`<span class="lvl ${k==="risk"||k==="cost"?lvlCls(6-LV[a[k]]):lvlCls(LV[a[k]])}">${a[k]}</span>`:a[k]}</td>`).join("")}<td>${a.reg}</td></tr>`).join("")}
+$("#t511").addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=th.dataset.k;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=1}renderT511()});
+renderT511();
+
+/* ================= DEPOSITS ================= */
+function dcalc(){
+  const P=parse($("#dp-amt").value),m=Math.max(1,Math.round(parse($("#dp-m").value))),fr=parse($("#dp-fr").value)/100,rr=parse($("#dp-rr").value)/100,slab=parse($("#dp-slab").value)/100,inf=parse($("#dp-inf").value)/100;
+  const n=m/12,fdFV=P*Math.pow(1+fr/4,4*n),A=P/m,i=rr/12,rdFV=i?A*(Math.pow(1+i,m)-1)/i:A*m;
+  const fdI=fdFV-P,rdI=rdFV-P,fdPost=P+fdI*(1-slab),rdPost=P+rdI*(1-slab);
+  const fdReal=fdPost/Math.pow(1+inf,n),rdReal=rdPost/Math.pow(1+inf,n);
+  const set=(id,v,iv,post,real)=>{$(id+" b").textContent=inr(v);$(id+"-i").innerHTML=`Interest ${inr(iv)} · after ${slab*100}% tax ${inr(post)}<br>In today's money ${inr(real)}`};
+  set("#dp-fd",fdFV,fdI,fdPost,fdReal);set("#dp-rd",rdFV,rdI,rdPost,rdReal);
+  $("#dp-fd").classList.toggle("win",fdFV>=rdFV);$("#dp-rd").classList.toggle("win",rdFV>fdFV);
+  const W=600,H=220,L=70,R=16,T=14,B=30;const maxV=Math.max(fdFV,rdFV)*1.05;const xs=k=>L+k/m*(W-L-R),ys=v=>T+(1-v/maxV)*(H-T-B);
+  let fd="",rd="",dep="";for(let k=0;k<=m;k++){const f=P*Math.pow(1+fr/4,4*k/12),r=i?A*(Math.pow(1+i,k)-1)/i:A*k;fd+=(k?"L":"M")+xs(k)+","+ys(f);rd+=(k?"L":"M")+xs(k)+","+ys(r);dep+=(k?"L":"M")+xs(k)+","+ys(A*k)}
+  let g="";for(let t=0;t<=4;t++){const v=maxV*t/4;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" style="stroke:var(--line);stroke-dasharray:2 4"></line><text x="${L-6}" y="${ys(v)+3}" text-anchor="end">${(v/1e5).toFixed(1)}L</text>`}
+  for(let t=0;t<=4;t++){const k=Math.round(m*t/4);g+=`<text x="${xs(k)}" y="${H-10}" text-anchor="middle">${k}m</text>`}
+  $("#dp-chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FD and RD balance over time">${g}<path d="${dep}" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1.5"></path><path d="${fd}" fill="none" stroke="var(--vault)" stroke-width="2.5" style="stroke:var(--ok)"></path><path d="${rd}" fill="none" stroke="var(--brass)" stroke-width="2.5"></path><circle cx="${xs(m)}" cy="${ys(fdFV)}" r="4" fill="var(--ok)"></circle><circle cx="${xs(m)}" cy="${ys(rdFV)}" r="4" fill="var(--brass)"></circle></svg><div class="legend"><span><i style="background:var(--ok)"></i>FD balance</span><span><i style="background:var(--brass)"></i>RD balance</span><span><i style="background:var(--muted)"></i>RD deposits made</span></div>`;
+  const notes=[];
+  notes.push(fdFV>=rdFV?`The FD ends ${inr(fdFV-rdFV)} higher because the full ${inr(P)} earns interest from day one, while the RD's money goes in gradually. The RD suits someone saving ${inr(A)} a month from income.`:`The RD ends higher here because its rate is enough to outweigh investing gradually.`);
+  if(fdReal<P||rdReal<P)notes.push(`After tax and ${(inf*100).toFixed(1)}% inflation, ${fdReal<P&&rdReal<P?"both lose":"one loses"} purchasing power: FD/RD returns may not keep pace with inflation.`);
+  if(P>500000)notes.push(`DICGC insures only ₹5 lakh per depositor per bank. Consider splitting ${inr(P)} across banks.`);
+  $("#dp-note").innerHTML=notes.map(t=>`<p>${t}</p>`).join("");
+}
+["#dp-amt","#dp-m","#dp-fr","#dp-rr","#dp-slab","#dp-inf"].forEach(s=>$(s).addEventListener("input",dcalc));
+function useTable(){const m=Math.max(1,Math.round(parse($("#dp-m").value))),sr=$("#dp-sr").checked?2:1,days=m*30.4;
+  const f=FD_T.find(r=>days<=r[0])||FD_T[FD_T.length-1],r=RD_T.find(r=>m<=r[0])||RD_T[RD_T.length-1];
+  $("#dp-fr").value=f[sr].toFixed(2);$("#dp-rr").value=r[sr].toFixed(2);dcalc();toast?.("Rates set from Tables 5.5 and 5.6")}
+$("#dp-table").onclick=useTable;$("#dp-sr").addEventListener("change",useTable);
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+dcalc();
+const POH=["Scheme","For whom","Rate","Compounding","Lock-in","Tax benefit","Min","Max","Minor","NRI"];
+$("#t54").innerHTML=`<tr>${POH.map(h=>`<th>${h}</th>`).join("")}</tr>`+PO.map(r=>`<tr data-tags="${r[10].join(" ")}">${r.slice(0,10).map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join("")}</tr>`).join("");
+$("#po-filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$$("#po-filter button").forEach(x=>x.setAttribute("aria-pressed",x===b));const f=b.dataset.f;$$("#t54 tr[data-tags]").forEach(tr=>tr.hidden=f!=="all"&&!tr.dataset.tags.split(" ").includes(f))});
+
+/* ================= BONDS ================= */
+$("#classes").innerHTML=BOND_CLASSES.map(c=>`<div class="cls"><span class="mono">${c[0]} · Classified by</span><h4>${c[1]}</h4><ul>${c[2].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+$("#risks").innerHTML=RISKS.map(r=>`<div class="risk"><span class="mono">${r[0]==="✓"?"TAKEAWAY":"RISK "+r[0]}</span><b>${r[1]}</b><p>${r[2]}</p></div>`).join("");
+const price=(c,n,y,F=1000)=>{let p=0;for(let t=1;t<=n;t++)p+=c*F/Math.pow(1+y,t);return p+F/Math.pow(1+y,n)};
+function bcalc(){const c=+$("#b-c").value/100,n=+$("#b-n").value,y=+$("#b-y").value/100;
+  $("#b-cv").textContent=(c*100).toFixed(2)+"%";$("#b-nv").textContent=n+" yrs";$("#b-yv").textContent=(y*100).toFixed(2)+"%";
+  const p=price(c,n,y);$("#b-p").textContent=inr(p);$("#b-cp").textContent=inr(c*1000);
+  const W=600,H=200,L=56,R=14,T=12,B=28;const ys_=[];for(let v=1;v<=15;v+=0.25)ys_.push([v,price(c,n,v/100)]);
+  const maxP=Math.max(...ys_.map(d=>d[1]),1000)*1.05,minP=Math.min(...ys_.map(d=>d[1]),1000)*0.95;
+  const X=v=>L+(v-1)/14*(W-L-R),Y=v=>T+(1-(v-minP)/(maxP-minP))*(H-T-B);
+  let g="";[minP,1000,maxP].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line);stroke-dasharray:${v===1000?"0":"2 4"}"></line><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${Math.round(v)}</text>`});
+  [1,4,8,12,15].forEach(v=>g+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}%</text>`);
+  const d=ys_.map((p,i)=>(i?"L":"M")+X(p[0])+","+Y(p[1])).join("");
+  $("#b-chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bond price against market yield">${g}<path d="${d}" fill="none" stroke="var(--brass)" stroke-width="2.5"></path><line x1="${X(y*100)}" x2="${X(y*100)}" y1="${T}" y2="${H-B}" style="stroke:var(--ink);stroke-dasharray:3 3"></line><circle cx="${X(y*100)}" cy="${Y(p)}" r="5" fill="var(--ink)"></circle><text x="${W-R}" y="${T+10}" text-anchor="end">price (₹) vs yield</text></svg>`;
+  const diff=p-1000;
+  $("#b-note").innerHTML=Math.abs(diff)<1?`Coupon equals the market yield, so the bond trades at <b>par</b>.`:diff<0?`Market yield is above the coupon, so the bond trades at a <b>discount</b> of ${inr(-diff)}. Selling now locks in that loss; holding to maturity still returns ₹1,000. Longer maturities swing more.`:`Market yield is below the coupon, so the bond trades at a <b>premium</b> of ${inr(diff)}.`}
+["#b-c","#b-n","#b-y"].forEach(s=>$(s).addEventListener("input",bcalc));bcalc();
+function ccalc(){const r=+$("#cl-r").value/100;$("#cl-rv").textContent=(r*100).toFixed(2)+"%";
+  const hold=10*60+1000;let reinv=1050*Math.pow(1+r,5);const calledTotal=5*60+reinv;
+  $("#cl-hold").textContent=inr(hold);$("#cl-call").textContent=inr(calledTotal);$("#cl-sub").textContent=`5 coupons + ₹1,050 reinvested at ${(r*100).toFixed(2)}% for 5 yrs`;
+  $("#cl-note").innerHTML=r<0.06?`Rates have fallen below 6%, so the issuer is likely to call. The investor gets the ₹50 premium but loses ${inr(hold-calledTotal)} versus holding: this is <b>call and reinvestment risk</b>.`:`At ${(r*100).toFixed(2)}% the issuer has no reason to refinance, so a call is unlikely and the investor keeps the 6% coupon.`}
+$("#cl-r").addEventListener("input",ccalc);ccalc();
+function pcalc(){const y=+$("#pt-y").value/100;$("#pt-yv").textContent=(y*100).toFixed(2)+"%";const p=price(0.04,5,y);$("#pt-mkt").textContent=inr(p);
+  $("#pt-note").innerHTML=p<1000?`Without the put, selling now would fetch ${inr(p)}, a loss of ${inr(1000-p)}. The put lets the investor sell back at ₹1,000 and reinvest at ${(y*100).toFixed(2)}%. The price of that protection is the low 4% coupon.`:`Yields haven't risen above the coupon, so the put isn't needed.`}
+$("#pt-y").addEventListener("input",pcalc);pcalc();
+
+/* ================= ALTERNATIVES ================= */
+let stp=0;
+$("#steps").innerHTML=SEC_STEPS.map((s,i)=>`<button class="step" data-st="${i}"><span class="mono">STEP ${i+1}</span><b>${s[0]}</b></button>`).join("");
+function renderStep(){$$(".step").forEach((b,i)=>b.classList.toggle("on",i===stp));$("#step-out").innerHTML=`<b>Step ${stp+1} · ${SEC_STEPS[stp][0]}:</b> ${SEC_STEPS[stp][1]}`}
+$("#steps").addEventListener("click",e=>{const b=e.target.closest(".step");if(b){stp=+b.dataset.st;renderStep()}});renderStep();
+function wcalc(){const loss=+$("#w-l").value,e=Math.max(0,Math.min(100,parse($("#w-e").value))),mz=Math.max(0,Math.min(100-e,parse($("#w-m").value))),sn=100-e-mz;
+  $("#w-lv").textContent=loss+"% (₹"+loss+" cr)";
+  let rem=loss;const tr=[["Equity",e,"var(--bad)"],["Mezzanine",mz,"var(--warn)"],["Senior",sn,"var(--ok)"]].map(t=>{const hit=Math.min(rem,t[1]);rem-=hit;return[...t,hit]});
+  $("#wf").innerHTML=tr.slice().reverse().map(t=>`<div class="tr"><span><b>${t[0]}</b><br><small style="color:var(--muted)">₹${t[1]} cr</small></span><span class="bar"><i style="width:${t[1]?100*(t[1]-t[3])/t[1]:0}%;background:${t[2]}"></i>${t[3]?`<s style="width:${100*t[3]/t[1]}%"></s>`:""}</span><span class="num">${t[1]?Math.round(100*(t[1]-t[3])/t[1]):0}% intact</span></div>`).join("");
+  const wiped=tr.filter(t=>t[1]&&t[3]>=t[1]).map(t=>t[0]);const hit=tr.find(t=>t[3]>0&&t[3]<t[1]);
+  $("#w-note").innerHTML=loss===0?"No defaults: every tranche is paid in full.":`${wiped.length?`<b>${wiped.join(" and ")}</b> ${wiped.length>1?"are":"is"} wiped out. `:""}${hit?`<b>${hit[0]}</b> absorbs the next ₹${hit[3]} cr.`:""} ${tr[2][3]===0?"Senior investors are untouched, which is why the senior tranche carries the lowest yield.":"Even the senior tranche is now losing money."}`}
+["#w-l","#w-e","#w-m"].forEach(s=>$(s).addEventListener("input",wcalc));wcalc();
+function fcalc(){const C=parse($("#f-c").value),n=Math.max(1,parse($("#f-y").value)),g=parse($("#f-g").value)/100,h=parse($("#f-h").value)/100;
+  const gross=C*Math.pow(1+g,n),mg=0.02*C*n,afterMg=gross-mg,profit=afterMg-C,hurdleV=C*Math.pow(1+h,n);
+  const carry=afterMg>hurdleV&&profit>0?0.2*profit:0,net=afterMg-carry,nirr=net>0?Math.pow(net/C,1/n)-1:-1;
+  $("#f-net").textContent=inr(net);$("#f-nirr").textContent=`Net ${(nirr*100).toFixed(1)}% a year vs ${(g*100).toFixed(1)}% gross`;
+  $("#f-fee").textContent=inr(mg+carry);$("#f-split").textContent=`Management ${inr(mg)} · carry ${inr(carry)}${carry?"":" (hurdle not beaten)"}`}
+["#f-c","#f-y","#f-g","#f-h"].forEach(s=>$(s).addEventListener("input",fcalc));fcalc();
+const ALT={t57:["Table 5.7 · Private credit instruments",["Instrument","Types","Risk","Expected return","Liquidity","Safety","Transaction costs","Regulator"],T57],t510:["Table 5.10 · Various alternative investments",["Investment","Types","Risk","Expected return","Liquidity","Safety","Transaction costs","Regulator"],T510],t58:["Tables 5.8–5.9 · REITs and InvITs",["Trust","Type","Market cap (Jan 2026)","Sponsor"],T58]};
+function renderAlt(k){const [t,h,rows]=ALT[k];$("#alt-title").textContent=t;$("#alt-table").innerHTML=`<tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>`+rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join("")}</tr>`).join("");$$("#alt-tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===k))}
+$("#alt-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)renderAlt(b.dataset.t)});renderAlt("t57");
+
+/* ================= PRACTICE ================= */
+function renderMCQ(){
+  $("#mcqs").innerHTML=MCQ.map((m,i)=>{const st=mcqState[i];return `<div class="card mcq"><div class="q"><span class="mono" style="color:var(--brass-ink)">Q${i+1}.</span> ${m[0]}</div><div class="opts">${m[1].map((o,j)=>{let cls="";if(st){if(j===m[2])cls="right";else if(j===st.pick)cls="wrong"}return `<button class="opt ${cls}" data-q="${i}" data-o="${j}" ${st?"disabled":""}><span class="l">${"abcd"[j]}</span><span>${o}</span></button>`}).join("")}</div>${st?`<p class="expl">${st.ok?"Correct.":"Answer: ("+"abcd"[m[2]]+")."} ${m[3]}</p>`:""}</div>`}).join("");
+  const right=Object.values(mcqState).filter(v=>v.ok).length;$("#mcq-score").textContent=right+" / "+MCQ.length;
+  $("#strip").innerHTML=MCQ.map((_,i)=>`<i class="${mcqState[i]?(mcqState[i].ok?"r":"w"):""}"></i>`).join("");updateProgress()}
+$("#mcqs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;mcqState[i]={pick:j,ok:j===MCQ[i][2]};store.set("mcq",mcqState);renderMCQ()});
+$("#mcq-reset").onclick=()=>{mcqState={};store.set("mcq",mcqState);renderMCQ()};
+renderMCQ();
+let tpqAns=store.get("tpq",{});
+$("#tpq").innerHTML=TPQ.map((t,i)=>`<div class="card" style="display:grid;gap:10px"><p><span class="mono" style="color:var(--brass-ink)">TP${i+1}.</span> ${t[0]}</p><textarea id="tpq-${i}" placeholder="Your answer…">${esc(tpqAns[i]||"")}</textarea><div class="sec-actions"><button class="btn sm primary" data-fb="${i}">Get AI feedback</button><button class="btn sm ghost" data-hint="${i}">Hint</button></div><p class="expl" id="tpq-h-${i}" hidden>${t[1]}</p></div>`).join("");
+$("#tpq").addEventListener("input",e=>{const m=e.target.id.match(/^tpq-(\d+)$/);if(m){tpqAns[m[1]]=e.target.value;store.set("tpq",tpqAns)}});
+$("#tpq").addEventListener("click",e=>{const h=e.target.closest("[data-hint]");if(h){const p=$("#tpq-h-"+h.dataset.hint);p.hidden=!p.hidden;return}
+  const f=e.target.closest("[data-fb]");if(f){const i=+f.dataset.fb,a=$("#tpq-"+i).value.trim();
+   ask(a?`Give feedback on my answer to this chapter question. Score it out of 10, say what is strong, what is missing (link to risk, return, liquidity, safety and the relevant asset classes, citing sections), and show a model answer outline.\n\nQuestion: ${TPQ[i][0]}\n\nMy answer: ${a}`:`Help me think through this question step by step without giving the full answer away: ${TPQ[i][0]}`)}});
+
+/* ================= AI LAYER ================= */
+let sample=null,aiState="pending";
+function setAI(s){aiState=s;$("#aiDot").className="dot"+(s==="on"?" on":s==="off"?" off":"");
+  $("#aiTxt").textContent=s==="on"?"AI tutor ready":s==="off"?"AI unavailable here · chapter-search mode":"Connecting AI tutor…"}
+(async()=>{try{if(window.claude&&window.claude.use){sample=await window.claude.use("sample")}}catch(e){sample=null}setAI(sample?"on":"off")})();
+setTimeout(()=>{if(aiState==="pending")setAI("off")},12000);
+const errCopy=c=>({not_granted:"The AI tutor wasn't allowed for this page. Chapter-search answers are shown instead.",rate_limited:"The AI tutor is busy. Wait a moment, then ask again.",cancelled:"Stopped."}[c]||"The AI tutor couldn't answer just now. Here is what the chapter says instead.");
+const MODES={explain:"Explain clearly, using the chapter's own examples (Rahul's FD vs RD, the LIC IPO, Tata Motors DVRs, the callable and puttable bond examples, Yes Bank AT1) where relevant, and work any numbers step by step.",socratic:"Teach Socratically: give a small hint, then ask the student one guiding question at a time instead of giving the full answer straight away.",simple:"Explain for a complete beginner, in plain everyday language, avoiding jargon or defining it.",exam:"Answer exam-style: crisp numbered points, key terms in bold, under 150 words."};
+const RULES=()=>`You are the AI Learning Companion for Chapter 5, "Know Your Investible Assets (KYIA)", of the book "Wealth Management and Financial Planning Analytics". You tutor students and practising wealth managers.
+Rules:
+- Ground every answer in the CHAPTER NOTES below and name the section you draw on (e.g. "§5.1.2.2").
+- If a question goes beyond the chapter, say so briefly, then give careful general guidance labelled "Beyond the chapter".
+- Use ₹ and Indian digit grouping for any figures.
+- Keep answers focused (about 200 words unless asked for more). Use plain Markdown: **bold**, bullet lists, numbered lists. No tables, no headings.
+- This is education, not personalised financial advice.
+- Teaching style: ${MODES[$("input[name=mode]:checked").value]}
+
+CHAPTER NOTES:
+${KNOW}`;
+function md(t){
+  const lines=esc(t).split("\n");let out="",list=null;
+  const inline=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,"$1<i>$2</i>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^#{1,4}\s*/,"");
+  const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  for(const l of lines){let m;
+    if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=="ul"){close();out+="<ul>";list="ul"}out+=`<li>${inline(m[1])}</li>`}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();out+="<ol>";list="ol"}out+=`<li>${inline(m[1])}</li>`}
+    else if(l.trim()===""){close()}
+    else{close();out+=`<p>${inline(l)}</p>`}}
+  close();return out}
+function search(q){const words=q.toLowerCase().match(/[a-z₹0-9]{3,}/g)||[];const stop=new Set(["what","the","and","how","does","for","with","this","that","why","are","explain","about","chapter","from","which","when","should","can","you","me","my","is"]);
+  const ws=words.filter(w=>!stop.has(w));if(!ws.length)return[];
+  return CHUNKS.map(c=>{const t=c.t.toLowerCase(),tt=c.sec.title.toLowerCase();let s=0;ws.forEach(w=>{if(t.includes(w))s+=1;if(tt.includes(w))s+=2});return{...c,s}}).filter(c=>c.s>0).sort((a,b)=>b.s-a.s).slice(0,3)}
+function searchAnswer(q,note){const r=search(q);
+  return (note?`<p class="src">${esc(note)}</p>`:"")+(r.length?`<p><b>From the chapter:</b></p>`+r.map(c=>`<p>${esc(c.t)}<br><span class="src">§${c.sec.num} ${esc(c.sec.title)} · <a href="#learn" data-jump="${c.sec.id}">open section</a></span></p>`).join(""):`<p>I couldn't find that in Chapter 5. Try terms like “bond”, “liquidity”, “PPF”, “REIT”, “private credit” or “tokenisation”.</p>`)}
+let turns=store.get("turns",[]),ctl=null,busy=false;
+const log=$("#log");
+function bubble(role,html){const d=document.createElement("div");d.className="msg "+role;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function renderLog(){log.innerHTML="";bubble("sys",`<p><b>Welcome.</b> I'm your Chapter 5 tutor. Ask about any asset class, compare two investments, describe a client's need, or pick a suggestion. Use the <b>Explain</b> buttons in the chapter to send a section here.</p>`);
+  turns.forEach(t=>bubble(t.role==="user"?"me":"ai",t.role==="user"?`<p>${esc(t.content).replace(/\n/g,"<br>")}</p>`:md(t.content)))}
+renderLog();
+const SUGG=["Why is an equity shareholder a residual claimant?","Callable vs puttable bonds: who benefits when?","Why did Rahul's FD beat his RD?","Are G-Secs really risk-free?","Which Post Office schemes give EEE tax status?","How does securitisation create tranches?","REITs vs owning property directly","Is tokenisation a way to reduce risk?"];
+$("#suggest").innerHTML=SUGG.map(s=>`<button class="chip">${s}</button>`).join("");
+$("#suggest").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)ask(c.textContent)});
+function ask(q){go("tutor");$("#q").value=q;send()}
+async function send(){
+  const q=$("#q").value.trim();if(!q||busy)return;$("#q").value="";
+  bubble("me",`<p>${esc(q).replace(/\n/g,"<br>")}</p>`);
+  if(!sample){bubble("ai",searchAnswer(q,"AI tutor isn't available in this view, so here are the closest passages from the chapter."));return}
+  busy=true;$("#send").disabled=true;$("#stop").hidden=false;
+  const b=bubble("ai",`<span class="thinking"><i></i><i></i><i></i></span>`);
+  const hist=turns.slice(-8);
+  const input=[{role:"user",content:RULES()+"\n\n---\nStudent: "+(hist.length?hist[0].content:q)},...hist.slice(1)];
+  if(hist.length)input.push({role:"user",content:q});
+  ctl=new AbortController();
+  try{
+    const {text}=await sample(input,{cache:false,signal:ctl.signal,onText:({text})=>{b.innerHTML=md(text);log.scrollTop=log.scrollHeight}});
+    b.innerHTML=md(text);
+    turns.push({role:"user",content:q},{role:"assistant",content:text});turns=turns.slice(-12);
+    if(turns[0]&&turns[0].role!=="user")turns.shift();
+    store.set("turns",turns);
+  }catch(e){
+    if(e&&e.code==="cancelled"&&e.text){b.innerHTML=md(e.text)+`<p class="src">Stopped.</p>`}
+    else{b.innerHTML=searchAnswer(q,errCopy(e&&e.code))}
+    if(e&&e.code==="not_granted"){sample=null;setAI("off")}
+  }finally{busy=false;$("#send").disabled=false;$("#stop").hidden=true}
+}
+$("#composer").addEventListener("submit",e=>{e.preventDefault();send()});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("#stop").onclick=()=>ctl&&ctl.abort();
+$("#clear").onclick=()=>{turns=[];store.set("turns",turns);renderLog()};
+async function aiQuiz(sec){
+  const box=$("#ai-quiz");
+  if(!sample){box.innerHTML=`<div class="card"><p>AI-generated questions need the AI tutor, which isn't available in this view. The chapter MCQs below still work.</p></div>`;return}
+  box.innerHTML=`<div class="card"><span class="thinking"><i></i><i></i><i></i></span> Writing a fresh question${sec?` on §${sec.num} ${esc(sec.title)}`:""}…</div>`;
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+  try{
+    const focus=sec?`Focus on section ${sec.num} "${sec.title}".`:"Pick any concept from the chapter, preferably an applied client scenario.";
+    const seed=Math.random().toString(36).slice(2,7);
+    const q=await sample.json(`Write ONE new multiple-choice question testing understanding of the chapter notes below. ${focus} Prefer applied scenarios about Indian investors choosing between assets. It must differ from the chapter's own MCQs. Variation seed: ${seed}.
+Return JSON only: {"question": string, "options": [4 strings], "answer": index 0-3, "explanation": string under 60 words citing the section number}.
+
+CHAPTER NOTES:
+${KNOW}`,{cache:false,modelTier:"quick"});
+    if(!q||!Array.isArray(q.options)||q.options.length<2)throw{code:"bad"};
+    box.innerHTML=`<div class="card mcq" style="border-color:var(--brass)"><span class="tag" style="justify-self:start">AI-generated${sec?" · §"+esc(sec.num):""}</span><div class="q">${esc(q.question)}</div><div class="opts">${q.options.map((o,j)=>`<button class="opt" data-ai="${j}"><span class="l">${"abcd"[j]}</span><span>${esc(o)}</span></button>`).join("")}</div><p class="expl" hidden id="ai-ex">${esc(q.explanation||"")}</p><div class="sec-actions"><button class="btn sm" id="ai-next">Another question</button></div></div>`;
+    $$("[data-ai]",box).forEach(b=>b.onclick=()=>{$$("[data-ai]",box).forEach((x,j)=>{x.disabled=true;if(j===+q.answer)x.classList.add("right");else if(x===b)x.classList.add("wrong")});$("#ai-ex").hidden=false});
+    $("#ai-next").onclick=()=>aiQuiz(sec);
+  }catch(e){box.innerHTML=`<div class="card"><p>${e&&e.code==="rate_limited"?"The AI is busy. Try again in a moment.":"Couldn't generate a question just now."} The chapter MCQs below are ready.</p></div>`;if(e&&e.code==="not_granted"){sample=null;setAI("off")}}
+}
+$("#mcq-new").onclick=()=>aiQuiz(null);
+
+/* ================= ROUTER ================= */
+const VIEWS=["overview","learn","asset-map","deposits","bonds","alternatives","practice","tutor"];
+function go(v){if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);show(v)}
+function show(v){if(!VIEWS.includes(v))v="overview";
+  VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);
+  $$("#navLinks a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $(`#navLinks a[data-v="${v}"]`)?.scrollIntoView({block:"nearest",inline:"center"});
+  if(TOOLS.includes(v)){visited.add(v);store.set("visited",[...visited])}
+  updateProgress();
+  const navTop=$(".nav").getBoundingClientRect().top+scrollY;if(scrollY>navTop)scrollTo({top:navTop});
+  if(v==="tutor")setTimeout(()=>log.scrollTop=log.scrollHeight,0)}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||"overview");
+
+/* ================= GUILLOCHÉ ================= */
+const cv=$("#guilloche"),cx=cv.getContext("2d");let W=0,H=0,ph=0;
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function rose(x0,y0,R,r,d,col,lw,a,rot){cx.beginPath();const end=Math.PI*2*r/gcd(R,r)+0.01;for(let t=0;t<=end;t+=0.012){const x=(R-r)*Math.cos(t)+d*Math.cos((R-r)/r*t+rot),y=(R-r)*Math.sin(t)-d*Math.sin((R-r)/r*t+rot);t===0?cx.moveTo(x0+x*a,y0+y*a):cx.lineTo(x0+x*a,y0+y*a)}cx.strokeStyle=col;cx.lineWidth=lw;cx.stroke()}
+function draw(){cx.clearRect(0,0,W,H);const x0=W*(W<760?0.82:0.66),y0=H*0.5,s=Math.min(W,H*1.6)/520;
+  rose(x0,y0,105,45,60,"rgba(226,183,98,.28)",1,s*1.25,ph);
+  rose(x0,y0,90,25,50,"rgba(160,210,185,.18)",1,s*1.25,-ph*1.3);
+  rose(x0,y0,80,35,64,"rgba(226,183,98,.14)",.8,s*1.6,ph*.7);
+  for(let k=0;k<5;k++){cx.beginPath();for(let x=0;x<=W;x+=4){const y=H-18-k*7+Math.sin(x/38+ph*2+k)*4*Math.sin(x/170+k);x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle=`rgba(226,183,98,${.08+k*.025})`;cx.lineWidth=.8;cx.stroke()}}
+function loop(){ph+=0.0016;draw();if(!document.hidden)requestAnimationFrame(loop)}
+size();draw();addEventListener("resize",()=>{size();draw()});
+if(!still){requestAnimationFrame(loop);document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestAnimationFrame(loop)})}
+updateProgress();
+})();
+</script>
+
+
+</body>
+</html>
